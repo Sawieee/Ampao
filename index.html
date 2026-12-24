@@ -7,12 +7,6 @@
 
   <title>Bunot Mo, Ampao Mo</title>
 
-  <!-- SUPABASE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- YOUR SUPABASE CONFIG -->
-  <script src="config.js"></script>
-
   <!-- FONTS -->
   <link
     href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Ma+Shan+Zheng&family=Nunito:wght@500;800&display=swap"
@@ -28,10 +22,13 @@
     body {
       margin: 0;
       min-height: 100vh;
+
       background: #8f0d16;
       color: #fff6dc;
+
       font: 500 18px Nunito, sans-serif;
       text-align: center;
+
       transition: background .5s;
     }
 
@@ -109,7 +106,9 @@
       opacity: .85;
     }
 
-    /* AMPAO GRID */
+    /* =========================================
+       AMPAO GRID
+    ========================================= */
 
     #grid {
       display: grid;
@@ -121,7 +120,9 @@
     .env {
       position: relative;
       overflow: hidden;
+
       margin: 0;
+
       aspect-ratio: 2 / 3;
       padding: 0 0 24px;
 
@@ -145,7 +146,9 @@
       align-items: center;
       justify-content: center;
 
-      transition: transform .2s;
+      transition:
+        transform .2s,
+        box-shadow .2s;
     }
 
     .env::after {
@@ -173,14 +176,21 @@
     }
 
     .env:not(:disabled):hover {
-      transform: translateY(-6px) rotate(-3deg);
+      transform:
+        translateY(-6px)
+        rotate(-3deg);
     }
 
     .env.pick {
       outline: 4px solid white;
+
+      box-shadow:
+        0 0 25px #ffd35a;
     }
 
-    /* CONFIRM BOX */
+    /* =========================================
+       CONFIRMATION BOX
+    ========================================= */
 
     #ask {
       margin-top: 20px;
@@ -190,7 +200,9 @@
       border-radius: 12px;
     }
 
-    /* AMPAO OPENING */
+    /* =========================================
+       RESULT / AMPAO
+    ========================================= */
 
     #pk {
       display: block;
@@ -240,7 +252,8 @@
 
       transform-origin: top;
 
-      transition: transform .7s;
+      transition:
+        transform .7s;
     }
 
     #pk.open {
@@ -248,17 +261,24 @@
     }
 
     #pk.open i {
-      transform: rotateX(180deg);
+      transform:
+        rotateX(180deg);
     }
 
     #pk.wait {
-      animation: shake .3s infinite;
+      animation:
+        shake .3s infinite;
     }
 
-    /* PRIZE */
+    /* =========================================
+       PRIZE
+    ========================================= */
 
     #big {
-      font: 96px 'Lilita One', sans-serif;
+      font:
+        96px 'Lilita One',
+        sans-serif;
+
       color: #ffd35a;
 
       animation:
@@ -267,6 +287,7 @@
 
     #big.card {
       font-size: 72px;
+
       color: white;
 
       margin: 12px auto;
@@ -275,7 +296,9 @@
 
       padding: 22px 0;
 
-      border: 4px double #ffe08a;
+      border:
+        4px double #ffe08a;
+
       border-radius: 16px;
 
       background: var(--p);
@@ -287,31 +310,21 @@
         rise 1s cubic-bezier(.2, 1.4, .4, 1);
     }
 
-    /* ERROR */
+    /* =========================================
+       ERROR
+    ========================================= */
 
     #err {
       color: #ffe08a;
+
       font-weight: 800;
+
       margin-top: 20px;
     }
 
-    /* CONFETTI */
-
-    .c {
-      position: fixed;
-
-      top: -12px;
-
-      width: 9px;
-      height: 14px;
-
-      background: #ffd35a;
-
-      animation:
-        fall 3s linear forwards;
-    }
-
-    /* COINS */
+    /* =========================================
+       COINS
+    ========================================= */
 
     .coin {
       position: fixed;
@@ -338,15 +351,20 @@
         burst 1.8s ease-out forwards;
     }
 
-    /* ANIMATIONS */
+    /* =========================================
+       ANIMATIONS
+    ========================================= */
 
     @keyframes pop {
+
       from {
         transform: scale(0);
       }
+
     }
 
     @keyframes rise {
+
       from {
         transform:
           translateY(-160px)
@@ -354,9 +372,11 @@
 
         opacity: 0;
       }
+
     }
 
     @keyframes shake {
+
       25% {
         transform: rotate(-27deg);
       }
@@ -364,31 +384,31 @@
       75% {
         transform: rotate(-9deg);
       }
-    }
 
-    @keyframes fall {
-      to {
-        transform:
-          translateY(110vh)
-          rotate(720deg);
-      }
     }
 
     @keyframes burst {
+
       60% {
         opacity: 1;
       }
 
       to {
         transform:
-          translate(var(--x), var(--y))
+          translate(
+            var(--x),
+            var(--y)
+          )
           rotateY(900deg);
 
         opacity: 0;
       }
+
     }
 
-    /* MOBILE */
+    /* =========================================
+       MOBILE
+    ========================================= */
 
     @media (max-width: 360px) {
 
@@ -425,11 +445,14 @@
 
   <main>
 
-    <!-- ========================================= -->
-    <!-- SCREEN 1 - WELCOME -->
-    <!-- ========================================= -->
+    <!-- =====================================
+         SCREEN 1
+    ====================================== -->
 
-    <section class="on" id="s1">
+    <section
+      class="on"
+      id="s1"
+    >
 
       <h1>
         BUNOT MO,<br>
@@ -451,9 +474,9 @@
     </section>
 
 
-    <!-- ========================================= -->
-    <!-- SCREEN 2 - REGISTRATION -->
-    <!-- ========================================= -->
+    <!-- =====================================
+         SCREEN 2
+    ====================================== -->
 
     <section id="s2">
 
@@ -479,9 +502,9 @@
     </section>
 
 
-    <!-- ========================================= -->
-    <!-- SCREEN 3 - AMPAO SELECTION -->
-    <!-- ========================================= -->
+    <!-- =====================================
+         SCREEN 3
+    ====================================== -->
 
     <section id="s3">
 
@@ -495,8 +518,6 @@
 
       <div id="grid"></div>
 
-
-      <!-- CONFIRMATION -->
 
       <div id="ask" hidden>
 
@@ -517,17 +538,26 @@
     </section>
 
 
-    <!-- ========================================= -->
-    <!-- SCREEN 4 - RESULT -->
-    <!-- ========================================= -->
+    <!-- =====================================
+         SCREEN 4
+    ====================================== -->
 
-    <section id="s4" aria-live="polite">
+    <section
+      id="s4"
+      aria-live="polite"
+    >
 
       <h1 id="who"></h1>
 
-      <div id="pk" aria-hidden="true">
+      <div
+        id="pk"
+        aria-hidden="true"
+      >
+
         <i></i>
+
         囍
+
       </div>
 
       <div id="big"></div>
@@ -545,7 +575,7 @@
     </section>
 
 
-    <!-- ERROR MESSAGE -->
+    <!-- ERROR -->
 
     <p
       id="err"
@@ -555,9 +585,9 @@
   </main>
 
 
-  <!-- ========================================= -->
-  <!-- JAVASCRIPT -->
-  <!-- ========================================= -->
+  <!-- =====================================
+       JAVASCRIPT
+  ====================================== -->
 
   <script>
 
@@ -566,13 +596,15 @@
 
 
     let pick = null;
+
     let busy = false;
+
     let participantName = '';
 
 
-    /* ========================================= */
-    /* SCREEN NAVIGATION */
-    /* ========================================= */
+    /* =====================================
+       SCREEN NAVIGATION
+    ====================================== */
 
     function go(n) {
 
@@ -599,9 +631,9 @@
     }
 
 
-    /* ========================================= */
-    /* LOCK / UNLOCK ENVELOPES */
-    /* ========================================= */
+    /* =====================================
+       LOCK ENVELOPES
+    ====================================== */
 
     function lock(on) {
 
@@ -616,9 +648,9 @@
     }
 
 
-    /* ========================================= */
-    /* CREATE 20 AMPAO ENVELOPES */
-    /* ========================================= */
+    /* =====================================
+       CREATE 20 AMPAO
+    ====================================== */
 
     const designs = [
 
@@ -634,7 +666,11 @@
     ];
 
 
-    for (let i = 1; i <= 20; i++) {
+    for (
+      let i = 1;
+      i <= 20;
+      i++
+    ) {
 
       const b =
         document.createElement('button');
@@ -644,7 +680,10 @@
 
 
       b.textContent =
-        designs[(i - 1) % designs.length];
+        designs[
+          (i - 1) %
+          designs.length
+        ];
 
 
       b.setAttribute(
@@ -672,7 +711,8 @@
         b.classList.add('pick');
 
 
-        $('ask').hidden = false;
+        $('ask').hidden =
+          false;
 
 
         $('ask').scrollIntoView({
@@ -687,9 +727,9 @@
     }
 
 
-    /* ========================================= */
-    /* CANCEL AMPAO SELECTION */
-    /* ========================================= */
+    /* =====================================
+       PICK AGAIN
+    ====================================== */
 
     $('no').onclick = () => {
 
@@ -708,7 +748,9 @@
         .querySelectorAll('.env')
         .forEach(e => {
 
-          e.classList.remove('pick');
+          e.classList.remove(
+            'pick'
+          );
 
         });
 
@@ -718,9 +760,9 @@
     };
 
 
-    /* ========================================= */
-    /* PARTICIPANT REGISTRATION */
-    /* ========================================= */
+    /* =====================================
+       REGISTRATION
+    ====================================== */
 
     $('nx').onclick = () => {
 
@@ -738,18 +780,12 @@
       }
 
 
-      participantName = name;
+      participantName =
+        name;
 
 
       /*
        * GO TO AMPAO SELECTION
-       *
-       * This was previously failing because
-       * the old code tried to access:
-       *
-       * $('code')
-       *
-       * even though there was no code input.
        */
 
       go(3);
@@ -757,15 +793,17 @@
     };
 
 
-    /* ========================================= */
-    /* PRESS ENTER TO CONTINUE */
-    /* ========================================= */
+    /* =====================================
+       ENTER KEY
+    ====================================== */
 
     $('nm').addEventListener(
       'keydown',
       e => {
 
-        if (e.key === 'Enter') {
+        if (
+          e.key === 'Enter'
+        ) {
 
           $('nx').click();
 
@@ -775,15 +813,66 @@
     );
 
 
-    /* ========================================= */
-    /* CONFIRM AND OPEN AMPAO */
-    /* ========================================= */
+    /* =====================================
+       RANDOM PRIZE
+    ===================================== */
 
-    $('ok').onclick = async () => {
+    function generatePrize() {
 
       /*
-       * Prevent duplicate clicks
+       * Generate random number
+       * between 0 and 99.
        */
+
+      const roll =
+        Math.floor(
+          Math.random() * 100
+        );
+
+
+      /*
+       * Prize distribution:
+       *
+       * ₱100 = 1%
+       * ₱50  = 30%
+       * ₱20  = 30%
+       * ₱10  = 39%
+       */
+
+      if (roll === 0) {
+
+        return 100;
+
+      }
+
+      if (
+        roll >= 1 &&
+        roll <= 30
+      ) {
+
+        return 50;
+
+      }
+
+      if (
+        roll >= 31 &&
+        roll <= 60
+      ) {
+
+        return 20;
+
+      }
+
+      return 10;
+
+    }
+
+
+    /* =====================================
+       CONFIRM AND OPEN
+    ====================================== */
+
+    $('ok').onclick = async () => {
 
       if (
         busy ||
@@ -798,12 +887,15 @@
       busy = true;
 
 
-      $('ok').disabled = true;
-      $('no').disabled = true;
+      $('ok').disabled =
+        true;
+
+      $('no').disabled =
+        true;
 
 
       /*
-       * Show opening screen
+       * Go to result screen.
        */
 
       go(4);
@@ -817,99 +909,55 @@
         'wait';
 
 
-      $('big').className = '';
+      $('big').className =
+        '';
 
 
-      $('big').textContent = '';
+      $('big').textContent =
+        '';
 
 
-      $('won').textContent = '';
+      $('won').textContent =
+        '';
 
 
-      $('done').hidden = true;
+      $('done').hidden =
+        true;
 
 
       const pause = ms =>
         new Promise(
           resolve =>
-            setTimeout(resolve, ms)
+            setTimeout(
+              resolve,
+              ms
+            )
         );
 
 
       try {
 
         /*
-         * IMPORTANT:
-         *
-         * There is ONLY ONE database request.
-         *
-         * The previous code called draw()
-         * twice, which could cause the second
-         * request to fail because the participant
-         * already existed.
+         * Small suspense delay.
          */
 
-        const [res] =
-          await Promise.all([
-
-            db.rpc(
-              'draw',
-              {
-                p_name:
-                  participantName,
-
-                p_env:
-                  pick
-              }
-            ),
-
-            pause(1800)
-
-          ]);
+        await pause(1800);
 
 
         /*
-         * Check Supabase error
-         */
-
-        if (res.error) {
-
-          throw res.error;
-
-        }
-
-
-        /*
-         * Convert returned prize
-         * to a number.
+         * GENERATE PRIZE
+         *
+         * NO DATABASE.
+         * NO SUPABASE.
+         * NO API.
          */
 
         const prize =
-          Number(res.data);
+          generatePrize();
 
 
         /*
-         * Validate prize
-         */
-
-        if (
-          ![
-            10,
-            20,
-            50,
-            100
-          ].includes(prize)
-        ) {
-
-          throw new Error(
-            'Invalid prize result.'
-          );
-
-        }
-
-
-        /*
-         * OPEN AMPAO ANIMATION
+         * Open ampao.
          */
 
         $('pk').className =
@@ -920,7 +968,7 @@
 
 
         /*
-         * DISPLAY WINNER
+         * Winner text.
          */
 
         $('who').textContent =
@@ -930,7 +978,7 @@
 
 
         /*
-         * Prize colors
+         * Prize colors.
          */
 
         const colors = {
@@ -945,6 +993,10 @@
 
         };
 
+
+        /*
+         * Show prize.
+         */
 
         $('big').className =
           'card';
@@ -966,7 +1018,8 @@
           '!';
 
 
-        $('done').hidden = false;
+        $('done').hidden =
+          false;
 
 
         /*
@@ -974,7 +1027,8 @@
          */
 
         const r =
-          $('pk').getBoundingClientRect();
+          $('pk')
+            .getBoundingClientRect();
 
 
         for (
@@ -1005,25 +1059,28 @@
 
           c.style.setProperty(
             '--x',
-            (Math.random() - 0.5) *
-              360 +
-              'px'
+            (
+              Math.random() -
+              0.5
+            ) *
+            360 +
+            'px'
           );
 
 
           c.style.setProperty(
             '--y',
             -Math.random() *
-              320 +
-              40 +
-              'px'
+            320 +
+            40 +
+            'px'
           );
 
 
           c.style.animationDelay =
             Math.random() *
-              0.8 +
-              's';
+            0.8 +
+            's';
 
 
           document.body.append(c);
@@ -1036,14 +1093,15 @@
 
         }
 
-
       } catch (error) {
 
         /*
-         * Something went wrong.
+         * Return to ampao selection
+         * if something unexpected happens.
          */
 
-        $('pk').className = '';
+        $('pk').className =
+          '';
 
 
         go(3);
@@ -1053,10 +1111,6 @@
           error.message ||
           'Something went wrong. Please try again.';
 
-
-        /*
-         * Allow retry
-         */
 
         busy = false;
 
