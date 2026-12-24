@@ -1,146 +1,157 @@
-function json(res, status, data) {
-  res.statusCode = status;
+export default async function handler(req) {
 
-  res.setHeader(
-    'Content-Type',
-    'application/json'
-  );
-
-  res.end(
-    JSON.stringify(data)
-  );
-}
-
-function getCookie(req, name) {
-
-  const header =
-    req.headers.cookie || '';
-
-  const parts =
-    header.split(';');
-
-  for (const part of parts) {
-
-    const [key, ...value] =
-      part.trim().split('=');
-
-    if (key === name) {
-      return decodeURIComponent(
-        value.join('=')
-      );
-    }
-  }
-
-  return null;
-}
-
-async function redis(command) {
-
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL;
-
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!url || !token) {
-    throw new Error(
-      'Redis is not configured.'
-    );
-  }
-
-  const response =
-    await fetch(url, {
-
-      method: 'POST',
-
-      headers: {
-        Authorization:
-          `Bearer ${token}`,
-
-        'Content-Type':
-          'application/json'
-      },
-
-      body:
-        JSON.stringify(command)
-
-    });
-
-  if (!response.ok) {
-    throw new Error(
-      `Redis error: ${response.status}`
-    );
-  }
-
-  return response.json();
-}
-
-function normalizeName(name) {
-
-  return String(name || '')
-    .trim()
-    .replace(/\s+/g, ' ');
-
-}
-
-module.exports = async function handler(
-  req,
-  res
-) {
-
+  // Only POST is allowed
   if (req.method !== 'POST') {
-
-    return json(res, 405, {
-      ok: false,
-      error: 'Method not allowed.'
-    });
-
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        error: 'Only POST requests are allowed.'
+      }),
+      {
+        status: 405,
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    );
   }
 
   try {
 
-    const playerId =
-      getCookie(
-        req,
-        'player_id'
+    // =========================
+    // GET REDIS SETTINGS
+    // =========================
+
+    const redisUrl =
+      process.env.UPSTASH_REDIS_REST_URL ||
+      process.env.KV_REST_API_URL;
+
+    const redisToken =
+      process.env.UPSTASH_REDIS_REST_TOKEN ||
+      process.env.KV_REST_API_TOKEN;
+
+    if (!redisUrl || !redisToken) {
+      throw new Error(
+        'Redis is not configured.'
       );
-
-    if (!playerId) {
-
-      return json(res, 401, {
-        ok: false,
-        error:
-          'Your game session could not be found.'
-      });
-
     }
 
-    /*
-     * Find the player's phone number.
-     */
 
-    const phoneResult =
+    // =========================
+    // READ PLAYER COOKIE
+    // =========================
+
+    const cookieHeader =
+      req.headers.get('cookie') || '';
+
+    const playerMatch =
+      cookieHeader.match(
+        /(?:^|;\s*)player_id=([^;]+)/
+      );
+
+    if (!playerMatch) {
+
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'Your game session was not found. Please play again.'
+        }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
+      );
+    }
+
+    const playerId =
+      decodeURIComponent(
+        playerMatch[1]
+      );
+
+
+    // =========================
+    // REDIS HELPER
+    // =========================
+
+    async function redis(command) {
+
+      const response =
+        await fetch(redisUrl, {
+
+          method: 'POST',
+
+          headers: {
+            Authorization:
+              `Bearer ${redisToken}`,
+
+            'Content-Type':
+              'application/json'
+          },
+
+          body:
+            JSON.stringify(command)
+
+        });
+
+
+      const text =
+        await response.text();
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          `Redis error: ${text}`
+        );
+
+      }
+
+
+      return JSON.parse(text);
+    }
+
+
+    // =========================
+    // FIND PLAYER PHONE
+    // =========================
+
+    const playerLookup =
       await redis([
         'GET',
         `player-id:${playerId}`
       ]);
 
+
     const phone =
-      phoneResult.result;
+      playerLookup.result;
+
 
     if (!phone) {
 
-      return json(res, 401, {
-        ok: false,
-        error:
-          'Your game session has expired.'
-      });
-
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'Game session expired. Please play again.'
+        }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
+      );
     }
 
-    /*
-     * Get player record.
-     */
+
+    // =========================
+    // GET PLAYER RECORD
+    // =========================
 
     const playerResult =
       await redis([
@@ -148,108 +159,178 @@ module.exports = async function handler(
         `player:${phone}`
       ]);
 
+
     if (!playerResult.result) {
 
-      return json(res, 404, {
-        ok: false,
-        error:
-          'Player record not found.'
-      });
-
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'Player record was not found.'
+        }),
+        {
+          status: 404,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
+      );
     }
+
 
     const player =
       JSON.parse(
         playerResult.result
       );
 
-    /*
-     * Prevent cash-out submission twice.
-     */
+
+    // =========================
+    // CHECK PRIZE
+    // =========================
+
+    const prize =
+      Number(player.prize);
+
 
     if (
-      player.cashout &&
-      player.cashout.status ===
-        'submitted'
+      ![10, 20, 50, 100]
+        .includes(prize)
     ) {
 
-      return json(res, 409, {
-        ok: false,
-        error:
-          'Your cash-out request has already been submitted.'
-      });
-
-    }
-
-    const {
-      recipientName
-    } = req.body || {};
-
-    const cleanRecipient =
-      normalizeName(
-        recipientName
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'No valid prize was found.'
+        }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
       );
-
-    /*
-     * Require at least initials/name.
-     */
-
-    if (
-      cleanRecipient.length < 2 ||
-      cleanRecipient.length > 80
-    ) {
-
-      return json(res, 400, {
-        ok: false,
-        error:
-          'Please enter your GCash recipient name or initials.'
-      });
-
     }
 
-    /*
-     * Only allow prizes generated by the server.
-     */
 
-    const allowedPrizes =
-      [10, 20, 50, 100];
+    // =========================
+    // READ RECEIPT NAME
+    // =========================
 
-    if (
-      !allowedPrizes.includes(
-        Number(player.prize)
+    const body =
+      await req.json();
+
+
+    const receiptName =
+      String(
+        body.receiptName || ''
       )
+      .trim()
+      .replace(/\s+/g, ' ');
+
+
+    if (
+      receiptName.length < 2 ||
+      receiptName.length > 80
     ) {
 
-      return json(res, 400, {
-        ok: false,
-        error:
-          'Invalid prize record.'
-      });
-
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'Please enter your GCash receipt name or initials.'
+        }),
+        {
+          status: 400,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
+      );
     }
 
-    /*
-     * Save cash-out request.
-     */
+
+    // =========================
+    // ONE CASH-OUT ONLY
+    // =========================
+
+    const cashoutKey =
+      `cashout:${phone}`;
+
+
+    const lock =
+      await redis([
+        'SET',
+        cashoutKey,
+
+        JSON.stringify({
+          status: 'submitted',
+
+          name:
+            player.name,
+
+          phone:
+            phone,
+
+          prize:
+            prize,
+
+          receiptName:
+            receiptName,
+
+          submittedAt:
+            new Date().toISOString()
+        }),
+
+        'NX',
+
+        'EX',
+
+        31536000
+      ]);
+
+
+    if (lock.result !== 'OK') {
+
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error:
+            'Your cash-out request has already been submitted.'
+        }),
+        {
+          status: 409,
+          headers: {
+            'Content-Type':
+              'application/json'
+          }
+        }
+      );
+    }
+
+
+    // =========================
+    // UPDATE PLAYER RECORD
+    // =========================
 
     player.cashout = {
 
       status:
         'submitted',
 
-      method:
-        'GCash',
-
-      recipientName:
-        cleanRecipient,
+      receiptName:
+        receiptName,
 
       submittedAt:
         new Date().toISOString()
 
     };
 
-    await redis([
 
+    await redis([
       'SET',
 
       `player:${phone}`,
@@ -259,57 +340,65 @@ module.exports = async function handler(
       'EX',
 
       31536000
-
     ]);
 
-    /*
-     * IMPORTANT:
-     *
-     * We deliberately do NOT automatically
-     * call an SMS provider here.
-     *
-     * The SMS provider must permit this
-     * particular use case.
-     */
 
-    return json(res, 200, {
+    // =========================
+    // SUCCESS
+    // =========================
 
-      ok: true,
+    return new Response(
+      JSON.stringify({
 
-      message:
-        'Cash-out request submitted successfully.',
+        ok: true,
 
-      player: {
+        message:
+          'Cash-out request submitted successfully.',
 
-        name:
-          player.name,
+        amount:
+          prize,
 
-        prize:
-          player.prize,
+        phone:
+          phone
 
-        gcash:
-          phone,
+      }),
+      {
+        status: 200,
 
-        recipientName:
-          cleanRecipient
-
+        headers: {
+          'Content-Type':
+            'application/json'
+        }
       }
+    );
 
-    });
 
   } catch (error) {
 
-    console.error(error);
+    console.error(
+      'CASHOUT ERROR:',
+      error
+    );
 
-    return json(res, 500, {
 
-      ok: false,
+    return new Response(
+      JSON.stringify({
 
-      error:
-        'Unable to submit cash-out request.'
+        ok: false,
 
-    });
+        error:
+          error.message ||
+          'Unable to submit cash-out request.'
 
+      }),
+      {
+        status: 500,
+
+        headers: {
+          'Content-Type':
+            'application/json'
+        }
+      }
+    );
   }
-
-};
+}
