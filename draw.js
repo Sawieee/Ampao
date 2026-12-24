@@ -1,69 +1,66 @@
 const crypto = require('crypto');
 
-const ADMIN_PHONE = '09525675234';
+function sendJSON(res, status, data) {
+  res.status(status);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.end(JSON.stringify(data));
+}
 
-function json(res, status, data, extraHeaders = {}) {
-  res.statusCode = status;
+function normalizePhone(phone) {
+  let value = String(phone || '').replace(/\D/g, '');
 
-  Object.entries(extraHeaders).forEach(([key, value]) => {
-    res.setHeader(key, value);
-  });
+  if (value.startsWith('63')) {
+    value = '0' + value.substring(2);
+  }
 
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify(data));
+  return value;
 }
 
 function normalizeName(name) {
   return String(name || '')
     .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
+    .replace(/\s+/g, ' ');
 }
 
-function normalizePhone(phone) {
-  let p = String(phone || '')
-    .replace(/\D/g, '');
-
-  if (p.startsWith('63')) {
-    p = '0' + p.slice(2);
-  }
-
-  return p;
-}
-
-function validPhilippineMobile(phone) {
+function validPhone(phone) {
   return /^09\d{9}$/.test(phone);
 }
 
 async function redis(command) {
+
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (!url || !token) {
     throw new Error(
-      'Redis is not configured. Add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel.'
+      'Redis is not configured. Check your Vercel environment variables.'
     );
   }
 
   const response = await fetch(url, {
     method: 'POST',
+
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
+
     body: JSON.stringify(command)
   });
 
+  const text = await response.text();
+
   if (!response.ok) {
     throw new Error(
-      `Redis error: ${response.status}`
+      `Redis error ${response.status}: ${text}`
     );
   }
 
-  return response.json();
+  return JSON.parse(text);
 }
 
 function generatePrize() {
+
   const roll = crypto.randomInt(0, 100);
 
   if (roll === 0) {
@@ -83,102 +80,105 @@ function generatePrize() {
 
 module.exports = async function handler(req, res) {
 
+  /*
+   * Only POST is allowed.
+   */
+
   if (req.method !== 'POST') {
-    return json(res, 405, {
+
+    return sendJSON(res, 405, {
       ok: false,
-      error: 'Method not allowed.'
+      error: 'Only POST requests are allowed.'
     });
+
   }
 
   try {
 
-    const {
-      name,
-      phone,
-      ampao
-    } = req.body || {};
+    const body = req.body || {};
 
-    const participantName =
-      String(name || '')
-        .trim()
-        .replace(/\s+/g, ' ');
+    const name = normalizeName(body.name);
+    const phone = normalizePhone(body.phone);
+    const ampao = Number(body.ampao);
 
-    const participantPhone =
-      normalizePhone(phone);
+    /*
+     * VALIDATE NAME
+     */
 
-    const selectedAmpao =
-      Number(ampao);
+    if (name.length < 2 || name.length > 80) {
 
-    /* ================================
-       VALIDATION
-    ================================= */
-
-    if (
-      participantName.length < 2 ||
-      participantName.length > 80
-    ) {
-      return json(res, 400, {
+      return sendJSON(res, 400, {
         ok: false,
         error: 'Please enter a valid name.'
       });
+
     }
 
-    if (!validPhilippineMobile(participantPhone)) {
-      return json(res, 400, {
+    /*
+     * VALIDATE GCASH NUMBER
+     */
+
+    if (!validPhone(phone)) {
+
+      return sendJSON(res, 400, {
         ok: false,
-        error:
-          'Please enter a valid Philippine GCash mobile number.'
+        error: 'Please enter a valid Philippine mobile number.'
       });
+
     }
+
+    /*
+     * VALIDATE AMPAO
+     */
 
     if (
-      !Number.isInteger(selectedAmpao) ||
-      selectedAmpao < 1 ||
-      selectedAmpao > 20
+      !Number.isInteger(ampao) ||
+      ampao < 1 ||
+      ampao > 20
     ) {
-      return json(res, 400, {
+
+      return sendJSON(res, 400, {
         ok: false,
         error: 'Invalid ampao selection.'
       });
+
     }
 
-    /* ================================
-       UNIQUE PLAYER KEY
-       
-       GCash number is the identity.
-    ================================= */
-
-    const playerKey =
-      `player:${participantPhone}`;
-
-    const nameKey =
-      `player-name:${normalizeName(participantName)}`;
-
     /*
-     * We first reserve the phone number.
-     *
-     * NX = only create if it doesn't exist.
-     *
-     * This is the important part that prevents
-     * two simultaneous requests from both winning.
+     * UNIQUE PLAYER KEY
      */
 
-    const reservation =
-      await redis([
-        'SET',
-        playerKey,
-        JSON.stringify({
-          status: 'drawing',
-          name: participantName,
-          phone: participantPhone,
-          createdAt: new Date().toISOString()
-        }),
-        'NX'
-      ]);
+    const playerKey =
+      `player:${phone}`;
+
+    /*
+     * ONE ATTEMPT ONLY
+     *
+     * NX means:
+     * create this key only if it does not already exist.
+     */
+
+    const reservation = await redis([
+      'SET',
+      playerKey,
+
+      JSON.stringify({
+        status: 'drawing',
+        name,
+        phone,
+        ampao
+      }),
+
+      'NX'
+    ]);
+
+    /*
+     * Already exists = already played.
+     */
 
     if (reservation.result !== 'OK') {
 
-      return json(res, 409, {
+      return sendJSON(res, 409, {
         ok: false,
         error:
           'This GCash number has already used its one attempt.'
@@ -187,25 +187,23 @@ module.exports = async function handler(req, res) {
     }
 
     /*
-     * Also reserve the name.
-     *
-     * This prevents the same name from being
-     * reused with a different number accidentally.
+     * ALSO PREVENT SAME NAME
      */
 
-    const nameReservation =
-      await redis([
-        'SET',
-        nameKey,
-        participantPhone,
-        'NX'
-      ]);
+    const nameKey =
+      `player-name:${name.toLowerCase()}`;
+
+    const nameReservation = await redis([
+      'SET',
+      nameKey,
+      phone,
+      'NX'
+    ]);
 
     if (nameReservation.result !== 'OK') {
 
       /*
-       * Release phone reservation because
-       * this player cannot proceed.
+       * Remove phone reservation.
        */
 
       await redis([
@@ -213,7 +211,7 @@ module.exports = async function handler(req, res) {
         playerKey
       ]);
 
-      return json(res, 409, {
+      return sendJSON(res, 409, {
         ok: false,
         error:
           'This name has already participated.'
@@ -221,42 +219,47 @@ module.exports = async function handler(req, res) {
 
     }
 
-    /* ================================
-       DRAW PRIZE
-    ================================= */
+    /*
+     * GENERATE PRIZE
+     */
 
-    const prize =
-      generatePrize();
+    const prize = generatePrize();
 
-    const result = {
+    /*
+     * SAVE COMPLETE RESULT
+     */
+
+    const player = {
+
       status: 'won',
-      name: participantName,
-      phone: participantPhone,
-      ampao: selectedAmpao,
+
+      name,
+
+      phone,
+
+      ampao,
+
       prize,
+
       cashout: {
         status: 'not_submitted'
       },
+
       createdAt:
         new Date().toISOString()
-    };
 
-    /*
-     * Store the final result.
-     *
-     * 1 year expiration.
-     */
+    };
 
     await redis([
       'SET',
       playerKey,
-      JSON.stringify(result),
+      JSON.stringify(player),
       'EX',
       31536000
     ]);
 
     /*
-     * Store a lookup by the generated player ID.
+     * CREATE SESSION ID
      */
 
     const playerId =
@@ -265,42 +268,53 @@ module.exports = async function handler(req, res) {
     await redis([
       'SET',
       `player-id:${playerId}`,
-      participantPhone,
+      phone,
       'EX',
       31536000
     ]);
 
     /*
-     * HttpOnly cookie prevents normal JavaScript
-     * from changing the player ID.
+     * SESSION COOKIE
      */
 
-    const cookie =
-      `player_id=${playerId}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`;
-
-    return json(
-      res,
-      200,
-      {
-        ok: true,
-        name: participantName,
-        prize,
-        ampao: selectedAmpao
-      },
-      {
-        'Set-Cookie': cookie
-      }
+    res.setHeader(
+      'Set-Cookie',
+      `player_id=${playerId}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`
     );
+
+    /*
+     * SUCCESS
+     */
+
+    return sendJSON(res, 200, {
+
+      ok: true,
+
+      name,
+
+      prize,
+
+      ampao
+
+    });
 
   } catch (error) {
 
-    console.error(error);
+    console.error(
+      'DRAW ERROR:',
+      error
+    );
 
-    return json(res, 500, {
+    return sendJSON(res, 500, {
+
       ok: false,
+
       error:
-        'Something went wrong. Please try again.'
+        error.message ||
+        'Server error while processing the draw.'
+
     });
 
   }
+
 };
