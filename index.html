@@ -1,529 +1,1079 @@
-
 <!DOCTYPE html>
 <html lang="fil">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bunot Mo, Ampao Mo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
+  <title>Bunot Mo, Ampao Mo</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Ma+Shan+Zheng&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+  <!-- SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
-* { box-sizing: border-box; }
+  <!-- YOUR SUPABASE CONFIG -->
+  <script src="config.js"></script>
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #8f0d16;
-  color: #fff6dc;
-  font: 500 18px Nunito, sans-serif;
-  text-align: center;
-  transition: background .5s;
-}
+  <!-- FONTS -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Ma+Shan+Zheng&family=Nunito:wght@500;800&display=swap"
+    rel="stylesheet"
+  >
 
-body.night {
-  background: radial-gradient(circle at 50% 35%, #5b4468, #221733 45%, #0d0a18);
-}
+  <style>
 
-main {
-  max-width: 520px;
-  margin: auto;
-  padding: 24px 16px 50px;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-h1 {
-  font: 44px/1.05 'Lilita One', sans-serif;
-  color: #ffd35a;
-  margin: 16px 0;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #8f0d16;
+      color: #fff6dc;
+      font: 500 18px Nunito, sans-serif;
+      text-align: center;
+      transition: background .5s;
+    }
 
-p { line-height: 1.5; }
+    body.night {
+      background:
+        radial-gradient(
+          circle at 50% 35%,
+          #5b4468,
+          #221733 45%,
+          #0d0a18
+        );
+    }
 
-section { display: none; }
-section.on { display: block; }
+    main {
+      max-width: 520px;
+      margin: auto;
+      padding: 24px 16px 50px;
+    }
 
-input, button {
-  font: 800 18px Nunito, sans-serif;
-  border-radius: 10px;
-  padding: 14px;
-  border: 2px solid #ffd35a;
-}
+    h1 {
+      font: 44px/1.05 'Lilita One', sans-serif;
+      color: #ffd35a;
+      margin: 16px 0;
+    }
 
-input {
-  display: block;
-  width: 100%;
-  margin: 10px 0;
-}
+    p {
+      line-height: 1.5;
+    }
 
-button {
-  background: #ffd35a;
-  color: #5c0710;
-  margin: 8px;
-  cursor: pointer;
-}
+    section {
+      display: none;
+    }
 
-button:disabled {
-  opacity: .45;
-  cursor: default;
-}
+    section.on {
+      display: block;
+    }
 
-button:focus-visible, input:focus-visible {
-  outline: 3px solid white;
-}
+    input,
+    button {
+      font: 800 18px Nunito, sans-serif;
+      border-radius: 10px;
+      padding: 14px;
+      border: 2px solid #ffd35a;
+    }
 
-button:active { transform: scale(.97); }
+    input {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+    }
 
-.small {
-  font-size: 14px;
-  opacity: .85;
-}
+    button {
+      background: #ffd35a;
+      color: #5c0710;
+      margin: 8px;
+      cursor: pointer;
+    }
 
-#grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-top: 24px;
-}
+    button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
 
-.env {
-  position: relative;
-  overflow: hidden;
-  margin: 0;
-  aspect-ratio: 2/3;
-  padding: 0 0 24px;
-  border: 1px solid #e9b949;
-  border-radius: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    #c1121f 0 3px,
-    #ad0f1b 3px 5px
-  );
-  color: #ffe08a;
-  font: 22px 'Ma Shan Zheng', serif;
-  writing-mode: vertical-rl;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform .2s;
-}
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid white;
+    }
 
-.env::after {
-  content: '';
-  position: absolute;
-  left: -20%;
-  right: -20%;
-  bottom: -24%;
-  height: 52%;
-  border-radius: 50%;
-  border: 2px solid #e9b949;
-  background: repeating-radial-gradient(
-    circle,
-    #e9b949 0 2px,
-    #8f0d16 3px 7px,
-    #2f6f8f 8px,
-    #8f0d16 9px 11px
-  );
-}
+    button:active {
+      transform: scale(.97);
+    }
 
-.env:not(:disabled):hover {
-  transform: translateY(-6px) rotate(-3deg);
-}
+    .small {
+      font-size: 14px;
+      opacity: .85;
+    }
 
-.env.pick {
-  outline: 4px solid white;
-}
+    /* AMPAO GRID */
 
-#ask {
-  margin-top: 20px;
-  padding: 12px;
-  border: 1px solid #ffd35a;
-  border-radius: 12px;
-}
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 24px;
+    }
 
-#pk {
-  display: block;
-  position: relative;
-  margin: 110px auto 16px;
-  width: 150px;
-  height: 220px;
-  border: 3px solid #ffd35a;
-  border-radius: 14px;
-  background: linear-gradient(#ff8a1f, #d81f2a 55%);
-  box-shadow: 0 0 60px 15px #ffcf4d88;
-  font: 96px/220px 'Ma Shan Zheng', serif;
-  color: #ffe08a;
-  transform: rotate(-18deg);
-  transition: transform .5s;
-}
+    .env {
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      aspect-ratio: 2 / 3;
+      padding: 0 0 24px;
 
-#pk i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 80px;
-  background: #e8332f;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top;
-  transition: transform .7s;
-}
+      border: 1px solid #e9b949;
+      border-radius: 6px;
 
-#pk.open { transform: none; }
-#pk.open i { transform: rotateX(180deg); }
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #c1121f 0 3px,
+          #ad0f1b 3px 5px
+        );
 
-#pk.wait { animation: shake .3s infinite; }
+      color: #ffe08a;
 
-#big {
-  font: 96px 'Lilita One', sans-serif;
-  color: #ffd35a;
-  animation: pop .8s cubic-bezier(.2,1.8,.4,1);
-}
+      font: 22px 'Ma Shan Zheng', serif;
 
-#big.card {
-  font-size: 72px;
-  color: white;
-  margin: 12px auto;
-  max-width: 320px;
-  padding: 22px 0;
-  border: 4px double #ffe08a;
-  border-radius: 16px;
-  background: var(--p);
-  text-shadow: 0 3px 6px #0006;
-  animation: rise 1s cubic-bezier(.2,1.4,.4,1);
-}
+      writing-mode: vertical-rl;
 
-#err {
-  color: #ffe08a;
-  font-weight: 800;
-  margin-top: 20px;
-}
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
-.c {
-  position: fixed;
-  top: -12px;
-  width: 9px;
-  height: 14px;
-  background: #ffd35a;
-  animation: fall 3s linear forwards;
-}
+      transition: transform .2s;
+    }
 
-.coin {
-  position: fixed;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle,#fff7b0,#ffd21f 55%,#b8860b);
-  box-shadow: 0 0 14px #ffe566;
-  animation: burst 1.8s ease-out forwards;
-}
+    .env::after {
+      content: '';
 
-@keyframes pop {
-  from { transform: scale(0); }
-}
+      position: absolute;
 
-@keyframes rise {
-  from { transform: translateY(-160px) scale(.25); opacity: 0; }
-}
+      left: -20%;
+      right: -20%;
+      bottom: -24%;
 
-@keyframes shake {
-  25% { transform: rotate(-27deg); }
-  75% { transform: rotate(-9deg); }
-}
+      height: 52%;
 
-@keyframes fall {
-  to { transform: translateY(110vh) rotate(720deg); }
-}
+      border-radius: 50%;
+      border: 2px solid #e9b949;
 
-@keyframes burst {
-  60% { opacity: 1; }
-  to {
-    transform: translate(var(--x),var(--y)) rotateY(900deg);
-    opacity: 0;
-  }
-}
+      background:
+        repeating-radial-gradient(
+          circle,
+          #e9b949 0 2px,
+          #8f0d16 3px 7px,
+          #2f6f8f 8px,
+          #8f0d16 9px 11px
+        );
+    }
 
-@media(max-width:360px) {
-  #grid { gap: 6px; }
-  .env { font-size: 18px; }
-  h1 { font-size: 36px; }
-}
+    .env:not(:disabled):hover {
+      transform: translateY(-6px) rotate(-3deg);
+    }
 
-@media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
-  }
-}
-</style>
+    .env.pick {
+      outline: 4px solid white;
+    }
+
+    /* CONFIRM BOX */
+
+    #ask {
+      margin-top: 20px;
+      padding: 12px;
+
+      border: 1px solid #ffd35a;
+      border-radius: 12px;
+    }
+
+    /* AMPAO OPENING */
+
+    #pk {
+      display: block;
+      position: relative;
+
+      margin: 110px auto 16px;
+
+      width: 150px;
+      height: 220px;
+
+      border: 3px solid #ffd35a;
+      border-radius: 14px;
+
+      background:
+        linear-gradient(
+          #ff8a1f,
+          #d81f2a 55%
+        );
+
+      box-shadow:
+        0 0 60px 15px #ffcf4d88;
+
+      font: 96px/220px 'Ma Shan Zheng', serif;
+      color: #ffe08a;
+
+      transform: rotate(-18deg);
+      transition: transform .5s;
+    }
+
+    #pk i {
+      position: absolute;
+
+      left: 0;
+      right: 0;
+      top: 0;
+
+      height: 80px;
+
+      background: #e8332f;
+
+      clip-path:
+        polygon(
+          0 0,
+          100% 0,
+          50% 100%
+        );
+
+      transform-origin: top;
+
+      transition: transform .7s;
+    }
+
+    #pk.open {
+      transform: none;
+    }
+
+    #pk.open i {
+      transform: rotateX(180deg);
+    }
+
+    #pk.wait {
+      animation: shake .3s infinite;
+    }
+
+    /* PRIZE */
+
+    #big {
+      font: 96px 'Lilita One', sans-serif;
+      color: #ffd35a;
+
+      animation:
+        pop .8s cubic-bezier(.2, 1.8, .4, 1);
+    }
+
+    #big.card {
+      font-size: 72px;
+      color: white;
+
+      margin: 12px auto;
+
+      max-width: 320px;
+
+      padding: 22px 0;
+
+      border: 4px double #ffe08a;
+      border-radius: 16px;
+
+      background: var(--p);
+
+      text-shadow:
+        0 3px 6px #0006;
+
+      animation:
+        rise 1s cubic-bezier(.2, 1.4, .4, 1);
+    }
+
+    /* ERROR */
+
+    #err {
+      color: #ffe08a;
+      font-weight: 800;
+      margin-top: 20px;
+    }
+
+    /* CONFETTI */
+
+    .c {
+      position: fixed;
+
+      top: -12px;
+
+      width: 9px;
+      height: 14px;
+
+      background: #ffd35a;
+
+      animation:
+        fall 3s linear forwards;
+    }
+
+    /* COINS */
+
+    .coin {
+      position: fixed;
+
+      width: 30px;
+      height: 30px;
+
+      border-radius: 50%;
+
+      pointer-events: none;
+
+      background:
+        radial-gradient(
+          circle,
+          #fff7b0,
+          #ffd21f 55%,
+          #b8860b
+        );
+
+      box-shadow:
+        0 0 14px #ffe566;
+
+      animation:
+        burst 1.8s ease-out forwards;
+    }
+
+    /* ANIMATIONS */
+
+    @keyframes pop {
+      from {
+        transform: scale(0);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        transform:
+          translateY(-160px)
+          scale(.25);
+
+        opacity: 0;
+      }
+    }
+
+    @keyframes shake {
+      25% {
+        transform: rotate(-27deg);
+      }
+
+      75% {
+        transform: rotate(-9deg);
+      }
+    }
+
+    @keyframes fall {
+      to {
+        transform:
+          translateY(110vh)
+          rotate(720deg);
+      }
+    }
+
+    @keyframes burst {
+      60% {
+        opacity: 1;
+      }
+
+      to {
+        transform:
+          translate(var(--x), var(--y))
+          rotateY(900deg);
+
+        opacity: 0;
+      }
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 360px) {
+
+      #grid {
+        gap: 6px;
+      }
+
+      .env {
+        font-size: 18px;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+    }
+
+  </style>
 </head>
+
 
 <body>
 
-<main>
+  <main>
 
-<!-- WELCOME -->
-<section class="on" id="s1">
-  <h1>BUNOT MO,<br>AMPAO MO!</h1>
-  <p>Choose your ampao and discover your lucky prize!</p>
-  <p class="small">Good luck! May the luck be with you!</p>
-  <button onclick="go(2)">START</button>
-</section>
+    <!-- ========================================= -->
+    <!-- SCREEN 1 - WELCOME -->
+    <!-- ========================================= -->
 
-<!-- REGISTRATION -->
-<section id="s2">
-  <h1>Sino ka?</h1>
-  <p>Ilagay ang iyong pangalan bago bumunot!</p>
+    <section class="on" id="s1">
 
-  <input
-    id="nm"
-    placeholder="Full name"
-    maxlength="80"
-    autocomplete="name"
-  >
+      <h1>
+        BUNOT MO,<br>
+        AMPAO MO!
+      </h1>
 
-  <button id="nx">CONTINUE</button>
-</section>
+      <p>
+        Choose your ampao and discover your lucky prize!
+      </p>
 
-<!-- AMP AO SELECTION -->
-<section id="s3">
-  <h1>Pumili ng iyong lucky ampao!</h1>
-  <p>Choose only ONE envelope.</p>
+      <p class="small">
+        Good luck! May the luck be with you!
+      </p>
 
-  <div id="grid"></div>
+      <button onclick="go(2)">
+        START
+      </button>
 
-  <div id="ask" hidden>
-    <p>Sigurado ka na ba sa iyong napiling ampao?</p>
-    <button id="ok">CONFIRM AND OPEN</button>
-    <button id="no">Pumili ulit</button>
-  </div>
-</section>
+    </section>
 
-<!-- RESULT -->
-<section id="s4" aria-live="polite">
-  <h1 id="who"></h1>
 
-  <div id="pk" aria-hidden="true">
-    <i></i>囍
-  </div>
+    <!-- ========================================= -->
+    <!-- SCREEN 2 - REGISTRATION -->
+    <!-- ========================================= -->
 
-  <div id="big"></div>
-  <p id="won"></p>
+    <section id="s2">
 
-  <button id="done" hidden onclick="location.reload()">
-    DONE
-  </button>
-</section>
+      <h1>
+        Sino ka?
+      </h1>
 
-<p id="err" role="alert"></p>
+      <p>
+        Ilagay ang iyong pangalan bago bumunot!
+      </p>
 
-</main>
+      <input
+        id="nm"
+        placeholder="Full name"
+        maxlength="80"
+        autocomplete="name"
+      >
 
-<script>
-const $ = id => document.getElementById(id);
+      <button id="nx">
+        CONTINUE
+      </button>
 
-let pick = null;
-let busy = false;
-let participantName = '';
-let participationCode = '';
+    </section>
 
-function go(n) {
-  document.querySelectorAll('section').forEach((s, i) => {
-    s.classList.toggle('on', i === n - 1);
-  });
 
-  document.body.classList.toggle('night', n === 4);
-  $('err').textContent = '';
-}
+    <!-- ========================================= -->
+    <!-- SCREEN 3 - AMPAO SELECTION -->
+    <!-- ========================================= -->
 
-function lock(on) {
-  document.querySelectorAll('.env').forEach(e => {
-    e.disabled = on;
-  });
-}
+    <section id="s3">
 
-// CREATE 20 ENVELOPES
-const designs = [
-  '福', '賀', '大吉大利', '恭喜發財',
-  '萬事如意', '新年快樂', '囍', '壓歲包'
-];
+      <h1>
+        Pumili ng iyong lucky ampao!
+      </h1>
 
-for (let i = 1; i <= 20; i++) {
-  const b = document.createElement('button');
+      <p>
+        Choose only ONE envelope.
+      </p>
 
-  b.className = 'env';
-  b.textContent = designs[(i - 1) % designs.length];
-  b.setAttribute('aria-label', 'Ampao ' + i);
+      <div id="grid"></div>
 
-  b.onclick = () => {
-    if (pick !== null) return;
 
-    pick = i;
-    lock(true);
+      <!-- CONFIRMATION -->
 
-    b.classList.add('pick');
-    $('ask').hidden = false;
-    $('ask').scrollIntoView({ behavior: 'smooth' });
-  };
+      <div id="ask" hidden>
 
-  $('grid').append(b);
-}
+        <p>
+          Sigurado ka na ba sa iyong napiling ampao?
+        </p>
 
-// CANCEL SELECTION
-$('no').onclick = () => {
-  if (busy) return;
+        <button id="ok">
+          CONFIRM AND OPEN
+        </button>
 
-  pick = null;
-  lock(false);
+        <button id="no">
+          Pumili ulit
+        </button>
 
-  document.querySelectorAll('.env').forEach(e => {
-    e.classList.remove('pick');
-  });
+      </div>
 
-  $('ask').hidden = true;
-};
+    </section>
 
-// VALIDATE REGISTRATION
-$('nx').onclick = () => {
-  const name = $('nm').value.trim();
-  const code = $('code').value.trim();
 
-  if (name.length < 2) {
-    $('err').textContent = 'Ilagay ang iyong pangalan.';
-    return;
-  }
+    <!-- ========================================= -->
+    <!-- SCREEN 4 - RESULT -->
+    <!-- ========================================= -->
 
-  if (code.length < 6) {
-    $('err').textContent = 'Ilagay ang valid participation code.';
-    return;
-  }
+    <section id="s4" aria-live="polite">
 
-  participantName = name;
-  participationCode = code;
+      <h1 id="who"></h1>
 
-  go(3);
-};
+      <div id="pk" aria-hidden="true">
+        <i></i>
+        囍
+      </div>
 
-// CONFIRM AND DRAW
-$('ok').onclick = async () => {
-  if (busy || pick === null) return;
+      <div id="big"></div>
 
-  busy = true;
-  $('ok').disabled = true;
-  $('no').disabled = true;
+      <p id="won"></p>
 
-  go(4);
+      <button
+        id="done"
+        hidden
+        onclick="location.reload()"
+      >
+        DONE
+      </button>
 
-  $('who').textContent = 'Binubuksan...';
-  $('pk').className = 'wait';
-  $('big').textContent = '';
-  $('won').textContent = '';
-  $('done').hidden = true;
+    </section>
 
-  const pause = ms =>
-    new Promise(resolve => setTimeout(resolve, ms));
 
-  try {
-    // Request the prize from the secure Supabase function.
-    // The server also checks and consumes the participation code.
+    <!-- ERROR MESSAGE -->
 
-    const [res] = await Promise.all([
-      db.rpc('draw', {
-        p_name: participantName,
-        p_code: participationCode,
-        p_env: pick
-      }),
-      pause(1800)
-    ]);
+    <p
+      id="err"
+      role="alert"
+    ></p>
 
-    if (res.error) throw res.error;
+  </main>
 
-    const prize = Number(res.data);
 
-    if (![10, 20, 50, 100].includes(prize)) {
-      throw new Error('Invalid prize result. Contact the administrator.');
+  <!-- ========================================= -->
+  <!-- JAVASCRIPT -->
+  <!-- ========================================= -->
+
+  <script>
+
+    const $ = id =>
+      document.getElementById(id);
+
+
+    let pick = null;
+    let busy = false;
+    let participantName = '';
+
+
+    /* ========================================= */
+    /* SCREEN NAVIGATION */
+    /* ========================================= */
+
+    function go(n) {
+
+      document
+        .querySelectorAll('section')
+        .forEach((s, i) => {
+
+          s.classList.toggle(
+            'on',
+            i === n - 1
+          );
+
+        });
+
+
+      document.body.classList.toggle(
+        'night',
+        n === 4
+      );
+
+
+      $('err').textContent = '';
+
     }
 
-    $('pk').className = 'open';
 
-    await pause(800);
+    /* ========================================= */
+    /* LOCK / UNLOCK ENVELOPES */
+    /* ========================================= */
 
-    $('who').textContent =
-      'CONGRATULATIONS, ' +
-      participantName.toUpperCase() + '!';
+    function lock(on) {
 
-    $('big').className = 'card';
+      document
+        .querySelectorAll('.env')
+        .forEach(e => {
 
-    const colors = {
-      10: '#7a4a21',
-      20: '#d97706',
-      50: '#c1121f',
-      100: '#6b32a8'
+          e.disabled = on;
+
+        });
+
+    }
+
+
+    /* ========================================= */
+    /* CREATE 20 AMPAO ENVELOPES */
+    /* ========================================= */
+
+    const designs = [
+
+      '福',
+      '賀',
+      '大吉大利',
+      '恭喜發財',
+      '萬事如意',
+      '新年快樂',
+      '囍',
+      '壓歲包'
+
+    ];
+
+
+    for (let i = 1; i <= 20; i++) {
+
+      const b =
+        document.createElement('button');
+
+
+      b.className = 'env';
+
+
+      b.textContent =
+        designs[(i - 1) % designs.length];
+
+
+      b.setAttribute(
+        'aria-label',
+        'Ampao ' + i
+      );
+
+
+      b.onclick = () => {
+
+        if (
+          pick !== null ||
+          busy
+        ) {
+          return;
+        }
+
+
+        pick = i;
+
+
+        lock(true);
+
+
+        b.classList.add('pick');
+
+
+        $('ask').hidden = false;
+
+
+        $('ask').scrollIntoView({
+          behavior: 'smooth'
+        });
+
+      };
+
+
+      $('grid').append(b);
+
+    }
+
+
+    /* ========================================= */
+    /* CANCEL AMPAO SELECTION */
+    /* ========================================= */
+
+    $('no').onclick = () => {
+
+      if (busy) {
+        return;
+      }
+
+
+      pick = null;
+
+
+      lock(false);
+
+
+      document
+        .querySelectorAll('.env')
+        .forEach(e => {
+
+          e.classList.remove('pick');
+
+        });
+
+
+      $('ask').hidden = true;
+
     };
 
-    $('big').style.setProperty('--p', colors[prize]);
-    $('big').textContent = '₱' + prize;
-    $('won').textContent = 'YOU WON ₱' + prize + '!';
 
-    $('done').hidden = false;
+    /* ========================================= */
+    /* PARTICIPANT REGISTRATION */
+    /* ========================================= */
 
-    // CONFETTI / COIN EFFECT
-    const r = $('pk').getBoundingClientRect();
+    $('nx').onclick = () => {
 
-    for (let i = 0; i < 45; i++) {
-      const c = document.createElement('i');
+      const name =
+        $('nm').value.trim();
 
-      c.className = 'coin';
-      c.style.left = r.left + r.width / 2 - 15 + 'px';
-      c.style.top = r.top + 'px';
 
-      c.style.setProperty(
-        '--x',
-        (Math.random() - 0.5) * 360 + 'px'
-      );
+      if (name.length < 2) {
 
-      c.style.setProperty(
-        '--y',
-        -Math.random() * 320 + 40 + 'px'
-      );
+        $('err').textContent =
+          'Ilagay ang iyong pangalan.';
 
-      c.style.animationDelay =
-        Math.random() * 0.8 + 's';
+        return;
 
-      document.body.append(c);
+      }
 
-      setTimeout(() => c.remove(), 2800);
-    }
 
-  } catch (error) {
-    $('pk').className = '';
-    go(3);
+      participantName = name;
 
-    $('err').textContent =
-      error.message || 'Something went wrong. Please try again.';
 
-    // Allow retry with the same participation code.
-    // The backend returns the already-recorded result
-    // if the first request actually succeeded.
+      /*
+       * GO TO AMPAO SELECTION
+       *
+       * This was previously failing because
+       * the old code tried to access:
+       *
+       * $('code')
+       *
+       * even though there was no code input.
+       */
 
-    busy = false;
-    $('ok').disabled = false;
-    $('no').disabled = false;
-  }
-};
+      go(3);
 
-// Make sure Enter can submit registration.
-$('nm').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('code').focus();
-});
+    };
 
-$('code').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('nx').click();
-});
-</script>
+
+    /* ========================================= */
+    /* PRESS ENTER TO CONTINUE */
+    /* ========================================= */
+
+    $('nm').addEventListener(
+      'keydown',
+      e => {
+
+        if (e.key === 'Enter') {
+
+          $('nx').click();
+
+        }
+
+      }
+    );
+
+
+    /* ========================================= */
+    /* CONFIRM AND OPEN AMPAO */
+    /* ========================================= */
+
+    $('ok').onclick = async () => {
+
+      /*
+       * Prevent duplicate clicks
+       */
+
+      if (
+        busy ||
+        pick === null
+      ) {
+
+        return;
+
+      }
+
+
+      busy = true;
+
+
+      $('ok').disabled = true;
+      $('no').disabled = true;
+
+
+      /*
+       * Show opening screen
+       */
+
+      go(4);
+
+
+      $('who').textContent =
+        'Binubuksan...';
+
+
+      $('pk').className =
+        'wait';
+
+
+      $('big').className = '';
+
+
+      $('big').textContent = '';
+
+
+      $('won').textContent = '';
+
+
+      $('done').hidden = true;
+
+
+      const pause = ms =>
+        new Promise(
+          resolve =>
+            setTimeout(resolve, ms)
+        );
+
+
+      try {
+
+        /*
+         * IMPORTANT:
+         *
+         * There is ONLY ONE database request.
+         *
+         * The previous code called draw()
+         * twice, which could cause the second
+         * request to fail because the participant
+         * already existed.
+         */
+
+        const [res] =
+          await Promise.all([
+
+            db.rpc(
+              'draw',
+              {
+                p_name:
+                  participantName,
+
+                p_env:
+                  pick
+              }
+            ),
+
+            pause(1800)
+
+          ]);
+
+
+        /*
+         * Check Supabase error
+         */
+
+        if (res.error) {
+
+          throw res.error;
+
+        }
+
+
+        /*
+         * Convert returned prize
+         * to a number.
+         */
+
+        const prize =
+          Number(res.data);
+
+
+        /*
+         * Validate prize
+         */
+
+        if (
+          ![
+            10,
+            20,
+            50,
+            100
+          ].includes(prize)
+        ) {
+
+          throw new Error(
+            'Invalid prize result.'
+          );
+
+        }
+
+
+        /*
+         * OPEN AMPAO ANIMATION
+         */
+
+        $('pk').className =
+          'open';
+
+
+        await pause(800);
+
+
+        /*
+         * DISPLAY WINNER
+         */
+
+        $('who').textContent =
+          'CONGRATULATIONS, ' +
+          participantName.toUpperCase() +
+          '!';
+
+
+        /*
+         * Prize colors
+         */
+
+        const colors = {
+
+          10: '#7a4a21',
+
+          20: '#d97706',
+
+          50: '#c1121f',
+
+          100: '#6b32a8'
+
+        };
+
+
+        $('big').className =
+          'card';
+
+
+        $('big').style.setProperty(
+          '--p',
+          colors[prize]
+        );
+
+
+        $('big').textContent =
+          '₱' + prize;
+
+
+        $('won').textContent =
+          'YOU WON ₱' +
+          prize +
+          '!';
+
+
+        $('done').hidden = false;
+
+
+        /*
+         * COIN CELEBRATION
+         */
+
+        const r =
+          $('pk').getBoundingClientRect();
+
+
+        for (
+          let i = 0;
+          i < 45;
+          i++
+        ) {
+
+          const c =
+            document.createElement('i');
+
+
+          c.className =
+            'coin';
+
+
+          c.style.left =
+            r.left +
+            r.width / 2 -
+            15 +
+            'px';
+
+
+          c.style.top =
+            r.top +
+            'px';
+
+
+          c.style.setProperty(
+            '--x',
+            (Math.random() - 0.5) *
+              360 +
+              'px'
+          );
+
+
+          c.style.setProperty(
+            '--y',
+            -Math.random() *
+              320 +
+              40 +
+              'px'
+          );
+
+
+          c.style.animationDelay =
+            Math.random() *
+              0.8 +
+              's';
+
+
+          document.body.append(c);
+
+
+          setTimeout(
+            () => c.remove(),
+            2800
+          );
+
+        }
+
+
+      } catch (error) {
+
+        /*
+         * Something went wrong.
+         */
+
+        $('pk').className = '';
+
+
+        go(3);
+
+
+        $('err').textContent =
+          error.message ||
+          'Something went wrong. Please try again.';
+
+
+        /*
+         * Allow retry
+         */
+
+        busy = false;
+
+
+        $('ok').disabled =
+          false;
+
+
+        $('no').disabled =
+          false;
+
+      }
+
+    };
+
+  </script>
 
 </body>
+
 </html>
