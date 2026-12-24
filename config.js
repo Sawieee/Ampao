@@ -1,7 +1,7 @@
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'sb_publishable_yIaYsvr2hNH869bImIEBxQ_LDycnUpS';
+const SUPABASE_ANON_KEY = 'sb_secret_XDbR_OY2HFR0Swv6_9uCBQ_5F1oTLdg';
 
-const db = window.supabase.createClient(
+window.db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
