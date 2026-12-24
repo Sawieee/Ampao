@@ -1104,288 +1104,187 @@ $('phone').addEventListener(
    CONFIRM DRAW
 =========================== */
 
-$('ok').onclick =
-  async () => {
+$('ok').onclick = async () => {
 
-    if (
-      busy ||
-      pick === null
-    ) {
-      return;
+  if (busy || pick === null) return;
+
+  busy = true;
+
+  $('ok').disabled = true;
+  $('no').disabled = true;
+
+  try {
+
+    const response = await fetch('/api/draw', {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+        name: participantName,
+        phone: participantPhone,
+        ampao: pick
+      })
+    });
+
+    const text = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(text);
+    } catch {
+      console.error('Server response:', text);
+
+      throw new Error(
+        'Server error. Please check Vercel.'
+      );
     }
 
+    if (!response.ok) {
+      throw new Error(
+        result.error || 'Unable to draw.'
+      );
+    }
 
-    busy = true;
+    const prize = Number(result.prize);
 
-    $('ok').disabled =
-      true;
-
-    $('no').disabled =
-      true;
-
+    if (![10, 20, 50, 100].includes(prize)) {
+      throw new Error('Invalid prize.');
+    }
 
     go(4);
-
 
     $('who').textContent =
       'Binubuksan...';
 
-    $('pk').className =
-      'wait';
+    $('pk').className = 'wait';
+
+    $('big').textContent = '';
+
+    $('big').className = '';
+
+    $('won').textContent = '';
+
+    $('cashout').hidden = true;
+
+    $('done').hidden = true;
+
+
+    const pause = ms =>
+      new Promise(resolve =>
+        setTimeout(resolve, ms)
+      );
+
+
+    await pause(1500);
+
+    $('pk').className = 'open';
+
+    await pause(700);
+
+
+    $('who').textContent =
+      'CONGRATULATIONS, ' +
+      participantName.toUpperCase() +
+      '!';
+
+
+    const colors = {
+      10: '#7a4a21',
+      20: '#d97706',
+      50: '#c1121f',
+      100: '#6b32a8'
+    };
+
+
+    $('big').className = 'card';
+
+    $('big').style.setProperty(
+      '--p',
+      colors[prize]
+    );
 
     $('big').textContent =
-      '';
+      '₱' + prize;
 
-    $('big').className =
-      '';
 
     $('won').textContent =
-      '';
+      'YOU WON ₱' + prize + '!';
 
-    $('cashout').hidden =
-      true;
 
-    $('done').hidden =
-      true;
+    $('gcashDisplay').textContent =
+      participantPhone;
 
+    $('cashout').hidden = false;
 
-    try {
 
-      /*
-       * Server makes the prize.
-       *
-       * The browser does NOT decide
-       * the prize.
-       */
+    /* COINS */
 
-      const response =
-        await fetch(
-          '/api/draw',
-          {
+    const r =
+      $('pk').getBoundingClientRect();
 
-            method:
-              'POST',
+    for (let i = 0; i < 45; i++) {
 
-            headers: {
-              'Content-Type':
-                'application/json'
-            },
+      const coin =
+        document.createElement('i');
 
-            body:
-              JSON.stringify({
+      coin.className = 'coin';
 
-                name:
-                  participantName,
+      coin.style.left =
+        r.left +
+        r.width / 2 -
+        15 +
+        'px';
 
-                phone:
-                  participantPhone,
+      coin.style.top =
+        r.top + 'px';
 
-                ampao:
-                  pick
+      coin.style.setProperty(
+        '--x',
+        (Math.random() - 0.5) *
+        360 + 'px'
+      );
 
-              })
+      coin.style.setProperty(
+        '--y',
+        -Math.random() *
+        320 + 40 + 'px'
+      );
 
-          }
-        );
+      coin.style.animationDelay =
+        Math.random() * 0.8 + 's';
 
+      document.body.appendChild(coin);
 
-      const result =
-        await response.json();
-
-
-      if (!response.ok) {
-
-        throw new Error(
-          result.error ||
-          'Unable to draw.'
-        );
-
-      }
-
-
-      const prize =
-        Number(
-          result.prize
-        );
-
-
-      const pause =
-        ms =>
-          new Promise(
-            resolve =>
-              setTimeout(
-                resolve,
-                ms
-              )
-          );
-
-
-      await pause(1500);
-
-
-      /*
-       * OPEN
-       */
-
-      $('pk').className =
-        'open';
-
-
-      await pause(700);
-
-
-      /*
-       * WINNER
-       */
-
-      $('who').textContent =
-        'CONGRATULATIONS, ' +
-        participantName.toUpperCase() +
-        '!';
-
-
-      const colors = {
-
-        10:
-          '#7a4a21',
-
-        20:
-          '#d97706',
-
-        50:
-          '#c1121f',
-
-        100:
-          '#6b32a8'
-
-      };
-
-
-      $('big').className =
-        'card';
-
-
-      $('big')
-        .style
-        .setProperty(
-          '--p',
-          colors[prize]
-        );
-
-
-      $('big').textContent =
-        '₱' + prize;
-
-
-      $('won').textContent =
-        'YOU WON ₱' +
-        prize +
-        '!';
-
-
-      /*
-       * Show GCash cash-out.
-       */
-
-      $('gcashDisplay')
-        .textContent =
-        participantPhone;
-
-
-      $('cashout').hidden =
-        false;
-
-
-      /*
-       * COINS
-       */
-
-      const r =
-        $('pk')
-          .getBoundingClientRect();
-
-
-      for (
-        let i = 0;
-        i < 45;
-        i++
-      ) {
-
-        const c =
-          document.createElement(
-            'i'
-          );
-
-        c.className =
-          'coin';
-
-        c.style.left =
-          r.left +
-          r.width / 2 -
-          15 +
-          'px';
-
-        c.style.top =
-          r.top +
-          'px';
-
-        c.style.setProperty(
-          '--x',
-          (
-            Math.random() -
-            0.5
-          ) *
-          360 +
-          'px'
-        );
-
-        c.style.setProperty(
-          '--y',
-          -Math.random() *
-          320 +
-          40 +
-          'px'
-        );
-
-        c.style.animationDelay =
-          Math.random() *
-          0.8 +
-          's';
-
-        document.body.append(c);
-
-        setTimeout(
-          () =>
-            c.remove(),
-          2800
-        );
-
-      }
-
-
-    } catch (error) {
-
-      $('pk').className =
-        '';
-
-      go(3);
-
-      $('err').textContent =
-        error.message ||
-        'Something went wrong.';
-
-      busy = false;
-
-      $('ok').disabled =
-        false;
-
-      $('no').disabled =
-        false;
-
+      setTimeout(
+        () => coin.remove(),
+        2800
+      );
     }
 
-  };
 
+  } catch (error) {
+
+    console.error(error);
+
+    go(3);
+
+    $('err').textContent =
+      error.message ||
+      'Something went wrong.';
+
+    busy = false;
+
+    $('ok').disabled = false;
+
+    $('no').disabled = false;
+
+  }
+
+};
 
 /* ==========================
    CASH OUT
