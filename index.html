@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
   <meta charset="UTF-8">
@@ -244,7 +245,9 @@
       display: none !important;
     }
 
-    /* PRIZE */
+    /* =================================
+       PRIZE
+    ================================= */
 
     .prize-envelope {
       width: 150px;
@@ -321,7 +324,9 @@
       color: #ffd65a;
     }
 
-    /* CASH OUT */
+    /* =================================
+       CASH OUT
+    ================================= */
 
     .cashout {
       max-width: 600px;
@@ -439,21 +444,27 @@
 <div class="container">
 
 
-  <!-- ================================= -->
-  <!-- STEP 1 -->
-  <!-- REGISTRATION -->
-  <!-- ================================= -->
+  <!-- ==========================================
+       PAGE 1
+       PLAYER REGISTRATION
+  =========================================== -->
 
-  <section id="page1" class="on">
+  <section
+    id="page1"
+    class="on"
+  >
 
     <div class="box">
 
-      <h1>🧧 BUNOT MO, AMPAO MO 🧧</h1>
+      <h1>
+        🧧 BUNOT MO, AMPAO MO 🧧
+      </h1>
 
       <p>
         Enter your name and GCash number
         to join the game.
       </p>
+
 
       <input
         id="nm"
@@ -463,6 +474,7 @@
         autocomplete="name"
       >
 
+
       <input
         id="phone"
         type="tel"
@@ -471,11 +483,14 @@
         autocomplete="tel"
       >
 
+
       <br>
+
 
       <button id="nx">
         CONTINUE
       </button>
+
 
       <div
         id="err1"
@@ -487,18 +502,21 @@
   </section>
 
 
-  <!-- ================================= -->
-  <!-- STEP 2 -->
-  <!-- AMPAO SELECTION -->
-  <!-- ================================= -->
+  <!-- ==========================================
+       PAGE 2
+       AMPAO SELECTION
+  =========================================== -->
 
   <section id="page2">
 
-    <h1>🧧 PUMILI NG AMPAO 🧧</h1>
+    <h1>
+      🧧 PUMILI NG AMPAO 🧧
+    </h1>
 
     <p>
       Choose ONE ampao.
     </p>
+
 
     <div
       id="grid"
@@ -516,13 +534,16 @@
         napiling ampao?
       </p>
 
+
       <button id="ok">
         CONFIRM AND OPEN
       </button>
 
+
       <button id="no">
         Pumili ulit
       </button>
+
 
       <div
         id="err"
@@ -534,14 +555,17 @@
   </section>
 
 
-  <!-- ================================= -->
-  <!-- STEP 3 -->
-  <!-- DRAWING -->
-  <!-- ================================= -->
+  <!-- ==========================================
+       PAGE 3
+       OPENING
+  =========================================== -->
 
   <section id="page3">
 
-    <h1>BUNOT MO, AMPAO MO</h1>
+    <h1>
+      BUNOT MO, AMPAO MO
+    </h1>
+
 
     <div
       id="pk"
@@ -550,6 +574,7 @@
       囍
     </div>
 
+
     <p id="who">
       Binubuksan ang iyong ampao...
     </p>
@@ -557,28 +582,33 @@
   </section>
 
 
-  <!-- ================================= -->
-  <!-- STEP 4 -->
-  <!-- PRIZE -->
-  <!-- ================================= -->
+  <!-- ==========================================
+       PAGE 4
+       RESULT + CASH OUT
+  =========================================== -->
 
   <section id="page4">
 
-    <h1>🎉 CONGRATULATIONS! 🎉</h1>
+    <h1>
+      🎉 CONGRATULATIONS! 🎉
+    </h1>
+
 
     <p id="who2"></p>
+
 
     <div
       id="big"
       class="card"
     ></div>
 
+
     <div id="won"></div>
 
 
-    <!-- ================================= -->
-    <!-- CASH OUT -->
-    <!-- ================================= -->
+    <!-- ========================================
+         CASH OUT
+    ========================================= -->
 
     <div
       id="cashout"
@@ -589,9 +619,10 @@
         GCASH CASH OUT
       </h2>
 
+
       <p>
-        Enter the name or initials
-        registered for the GCash account.
+        Enter the name or initials registered
+        for the GCash account.
       </p>
 
 
@@ -607,6 +638,7 @@
       <div class="gcash-number">
 
         GCash number:
+
         <strong id="gcashDisplay">
           --
         </strong>
@@ -634,10 +666,9 @@
 
 <script>
 
-
-/* =====================================
+/* ==========================================
    GLOBAL VARIABLES
-===================================== */
+========================================== */
 
 const $ = id =>
   document.getElementById(id);
@@ -654,9 +685,9 @@ let participantPhone = '';
 let participantPrize = null;
 
 
-/* =====================================
-   CHANGE PAGE
-===================================== */
+/* ==========================================
+   PAGE NAVIGATION
+========================================== */
 
 function go(number) {
 
@@ -671,6 +702,7 @@ function go(number) {
 
     });
 
+
   window.scrollTo({
     top: 0,
     behavior: 'smooth'
@@ -679,9 +711,9 @@ function go(number) {
 }
 
 
-/* =====================================
+/* ==========================================
    LOCK AMPAOS
-===================================== */
+========================================== */
 
 function lockAmpaos(value) {
 
@@ -696,9 +728,9 @@ function lockAmpaos(value) {
 }
 
 
-/* =====================================
+/* ==========================================
    AMPAO DESIGNS
-===================================== */
+========================================== */
 
 const designs = [
 
@@ -721,9 +753,9 @@ const designs = [
 ];
 
 
-/* =====================================
+/* ==========================================
    CREATE 20 AMPAOS
-===================================== */
+========================================== */
 
 for (
   let i = 1;
@@ -758,7 +790,9 @@ for (
       pick !== null ||
       busy
     ) {
+
       return;
+
     }
 
 
@@ -787,16 +821,15 @@ for (
   };
 
 
-  $('grid').appendChild(
-    button
-  );
+  $('grid')
+    .appendChild(button);
 
 }
 
 
-/* =====================================
+/* ==========================================
    CANCEL AMPAO
-===================================== */
+========================================== */
 
 $('no').onclick = () => {
 
@@ -834,9 +867,9 @@ $('no').onclick = () => {
 };
 
 
-/* =====================================
-   REGISTRATION
-===================================== */
+/* ==========================================
+   PLAYER REGISTRATION
+========================================== */
 
 $('nx').onclick = () => {
 
@@ -855,8 +888,6 @@ $('nx').onclick = () => {
   $('err1').textContent =
     '';
 
-
-  /* NAME */
 
   if (
     name.length < 2
@@ -881,8 +912,6 @@ $('nx').onclick = () => {
 
   }
 
-
-  /* GCASH */
 
   if (
     !/^09\d{9}$/.test(phone)
@@ -909,9 +938,9 @@ $('nx').onclick = () => {
 };
 
 
-/* =====================================
+/* ==========================================
    ENTER KEY
-===================================== */
+========================================== */
 
 $('nm')
   .addEventListener(
@@ -947,13 +976,12 @@ $('phone')
   );
 
 
-/* =====================================
+/* ==========================================
    CONFIRM AND DRAW
-===================================== */
+========================================== */
 
 $('ok').onclick =
   async () => {
-
 
     if (
       busy ||
@@ -971,6 +999,7 @@ $('ok').onclick =
     $('ok').disabled =
       true;
 
+
     $('no').disabled =
       true;
 
@@ -984,11 +1013,6 @@ $('ok').onclick =
 
 
     try {
-
-
-      /* ================================
-         CALL VERCEL DRAW API
-      ================================= */
 
       const controller =
         new AbortController();
@@ -1004,6 +1028,10 @@ $('ok').onclick =
           10000
         );
 
+
+      /*
+       * SEND PLAYER DATA TO DRAW API
+       */
 
       const response =
         await fetch(
@@ -1105,11 +1133,11 @@ $('ok').onclick =
         prize;
 
 
-      /* ================================
-         SHOW PRIZE PAGE
-      ================================= */
+      /*
+       * GO TO RESULT PAGE
+       */
 
-      go(3);
+      go(4);
 
 
       $('pk').className =
@@ -1138,13 +1166,7 @@ $('ok').onclick =
         );
 
 
-      /* ================================
-         ANIMATION
-      ================================= */
-
-      await pause(
-        1200
-      );
+      await pause(1200);
 
 
       $('pk')
@@ -1153,14 +1175,12 @@ $('ok').onclick =
         );
 
 
-      await pause(
-        700
-      );
+      await pause(700);
 
 
-      /* ================================
-         WINNER
-      ================================= */
+      /*
+       * SHOW WINNER
+       */
 
       $('who').textContent =
         'CONGRATULATIONS, ' +
@@ -1207,10 +1227,18 @@ $('ok').onclick =
         '!';
 
 
+      /*
+       * SHOW GCASH NUMBER
+       */
+
       $('gcashDisplay')
         .textContent =
         participantPhone;
 
+
+      /*
+       * SHOW CASH OUT FORM
+       */
 
       $('cashout')
         .classList.remove(
@@ -1218,15 +1246,14 @@ $('ok').onclick =
         );
 
 
-      /* ================================
-         COINS
-      ================================= */
+      /*
+       * COIN ANIMATION
+       */
 
       createCoins();
 
 
     } catch (error) {
-
 
       console.error(
         'DRAW ERROR:',
@@ -1273,9 +1300,9 @@ $('ok').onclick =
   };
 
 
-/* =====================================
+/* ==========================================
    PAUSE
-===================================== */
+========================================== */
 
 function pause(ms) {
 
@@ -1290,9 +1317,9 @@ function pause(ms) {
 }
 
 
-/* =====================================
-   COINS
-===================================== */
+/* ==========================================
+   COIN ANIMATION
+========================================== */
 
 function createCoins() {
 
@@ -1370,14 +1397,17 @@ function createCoins() {
 }
 
 
-/* =====================================
+/* ==========================================
    CASH OUT
-===================================== */
+========================================== */
 
 $('cashoutSubmit')
   .onclick =
   async () => {
 
+    /*
+     * GET RECEIPT NAME
+     */
 
     const receiptName =
       $('receiptName')
@@ -1385,13 +1415,18 @@ $('cashoutSubmit')
         .trim();
 
 
-    /* ================================
-       VALIDATE RECEIPT NAME
-    ================================= */
+    /*
+     * VALIDATE RECEIPT NAME
+     */
 
     if (
       receiptName.length < 2
     ) {
+
+      $('cashoutError')
+        .className =
+        'cashout-status error';
+
 
       $('cashoutError')
         .textContent =
@@ -1402,9 +1437,9 @@ $('cashoutSubmit')
     }
 
 
-    /* ================================
-       DISABLE BUTTON IMMEDIATELY
-    ================================= */
+    /*
+     * DISABLE BUTTON
+     */
 
     $('cashoutSubmit')
       .disabled =
@@ -1417,13 +1452,18 @@ $('cashoutSubmit')
 
 
     $('cashoutError')
+      .className =
+      'cashout-status';
+
+
+    $('cashoutError')
       .textContent =
       'Sending request...';
 
 
-    /* ================================
-       8 SECOND TIMEOUT
-    ================================= */
+    /*
+     * 8 SECOND TIMEOUT
+     */
 
     const controller =
       new AbortController();
@@ -1442,10 +1482,15 @@ $('cashoutSubmit')
 
     try {
 
-
-      /* ================================
-         CALL CASHOUT API
-      ================================= */
+      /*
+       * IMPORTANT:
+       *
+       * SEND ALL THREE:
+       *
+       * name
+       * phone
+       * receiptName
+       */
 
       const response =
         await fetch(
@@ -1464,6 +1509,12 @@ $('cashoutSubmit')
             body:
               JSON.stringify({
 
+                name:
+                  participantName,
+
+                phone:
+                  participantPhone,
+
                 receiptName:
                   receiptName
 
@@ -1480,6 +1531,10 @@ $('cashoutSubmit')
         timeout
       );
 
+
+      /*
+       * READ SERVER RESPONSE
+       */
 
       const text =
         await response.text();
@@ -1507,9 +1562,9 @@ $('cashoutSubmit')
       }
 
 
-      /* ================================
-         SERVER ERROR
-      ================================= */
+      /*
+       * SERVER ERROR
+       */
 
       if (
         !response.ok
@@ -1523,9 +1578,9 @@ $('cashoutSubmit')
       }
 
 
-      /* ================================
-         SUCCESS
-      ================================= */
+      /*
+       * SUCCESS
+       */
 
       $('cashoutSubmit')
         .textContent =
@@ -1542,15 +1597,26 @@ $('cashoutSubmit')
         'cashout-status success';
 
 
-      $('cashoutError')
-        .textContent =
-        'Cash-out request received! ₱' +
-        result.amount +
-        ' will be processed.';
+      if (
+        result.alreadySubmitted
+      ) {
+
+        $('cashoutError')
+          .textContent =
+          'Your cash-out request was already submitted.';
+
+      } else {
+
+        $('cashoutError')
+          .textContent =
+          'Cash-out request received! ₱' +
+          result.amount +
+          ' will be processed.';
+
+      }
 
 
     } catch (error) {
-
 
       clearTimeout(
         timeout
@@ -1562,6 +1628,10 @@ $('cashoutSubmit')
         error
       );
 
+
+      /*
+       * ENABLE BUTTON AGAIN
+       */
 
       $('cashoutSubmit')
         .disabled =
@@ -1578,6 +1648,10 @@ $('cashoutSubmit')
         'cashout-status error';
 
 
+      /*
+       * TIMEOUT
+       */
+
       if (
         error.name ===
         'AbortError'
@@ -1587,7 +1661,13 @@ $('cashoutSubmit')
           .textContent =
           'The server took too long to respond. Please try again.';
 
-      } else {
+      }
+
+      /*
+       * NORMAL ERROR
+       */
+
+      else {
 
         $('cashoutError')
           .textContent =
@@ -1604,4 +1684,5 @@ $('cashoutSubmit')
 </script>
 
 </body>
+
 </html>
