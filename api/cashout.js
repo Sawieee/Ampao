@@ -9,7 +9,8 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJSON(res, 405, {
         ok: false,
-        error: 'Only POST requests are allowed.'
+        error: 'Only POST requests are allowed.',
+      version: 'cashout-v2'
       });
   }
 
@@ -396,7 +397,7 @@ module.exports = async function handler(req, res) {
 
         error:
           error.message ||
-          'Unable to submit cash-out request.'
+          ('Cash-out v2 server error: ' + String(error))
 
       });
 
