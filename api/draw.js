@@ -83,6 +83,39 @@ function generatePrize() {
   return 10;
 }
 
+// SMS alert to the organizer. A failure here never blocks the player's draw.
+async function notifyOrganizer(name, prize, phone) {
+  const apikey = process.env.SEMAPHORE_API_KEY;
+  const number = process.env.NOTIFY_NUMBER;
+
+  if (!apikey || !number) {
+    console.error('SMS skipped: set SEMAPHORE_API_KEY and NOTIFY_NUMBER.');
+    return;
+  }
+
+  const params = new URLSearchParams({
+    apikey,
+    number,
+    message: `Ampao opened\nName: ${name}\nWon: PHP ${prize}\nGCash: ${phone}`
+  });
+
+  if (process.env.SEMAPHORE_SENDER_NAME) {
+    params.set('sendername', process.env.SEMAPHORE_SENDER_NAME);
+  }
+
+  try {
+    const response = await fetch('https://api.semaphore.co/api/v4/messages', {
+      method: 'POST',
+      body: params,
+      signal: AbortSignal.timeout(3000)
+    });
+
+    console.log('SMS RESPONSE:', response.status, await response.text());
+  } catch (error) {
+    console.error('SMS ERROR:', error);
+  }
+}
+
 module.exports = async function handler(req, res) {
 
   /*
@@ -262,6 +295,8 @@ module.exports = async function handler(req, res) {
       'EX',
       31536000
     ]);
+
+    await notifyOrganizer(name, prize, phone);
 
     /*
      * CREATE SESSION ID
