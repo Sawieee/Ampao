@@ -1,18 +1,16 @@
-export default async function handler(req) {
+function sendJSON(res, status, data) {
+  res.status(status);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.end(JSON.stringify(data));
+}
+
+module.exports = async function handler(req, res) {
 
   if (req.method !== 'POST') {
-    return new Response(
-      JSON.stringify({
+    return sendJSON(res, 405, {
         ok: false,
         error: 'Only POST requests are allowed.'
-      }),
-      {
-        status: 405,
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      }
-    );
+      });
   }
 
   try {
@@ -26,18 +24,10 @@ export default async function handler(req) {
       process.env.KV_REST_API_TOKEN;
 
     if (!redisUrl || !redisToken) {
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 500, {
           ok: false,
           error: 'Redis is not configured in Vercel.'
-        }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+        });
     }
 
 
@@ -114,7 +104,7 @@ export default async function handler(req) {
     // ==========================================
 
     const body =
-      await req.json();
+      req.body || {};
 
 
     const name =
@@ -124,7 +114,8 @@ export default async function handler(req) {
 
     const phone =
       String(body.phone || '')
-        .replace(/\D/g, '');
+        .replace(/\D/g, '')
+        .replace(/^63/, '0');
 
 
     const receiptName =
@@ -139,58 +130,31 @@ export default async function handler(req) {
 
     if (name.length < 2) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 400, {
           ok: false,
           error: 'Invalid player name.'
-        }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
 
     if (!/^09\d{9}$/.test(phone)) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 400, {
           ok: false,
           error: 'Invalid GCash number.'
-        }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
 
     if (receiptName.length < 2) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 400, {
           ok: false,
           error:
             'Please enter your GCash name or initials.'
-        }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -208,20 +172,11 @@ export default async function handler(req) {
 
     if (!playerResult.result) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 404, {
           ok: false,
           error:
             'Player record not found. Please make sure you used the same GCash number when you joined.'
-        }),
-        {
-          status: 404,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -237,20 +192,11 @@ export default async function handler(req) {
 
     } catch {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 500, {
           ok: false,
           error:
             'Player record is corrupted.'
-        }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -269,20 +215,11 @@ export default async function handler(req) {
         .toLowerCase()
     ) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 400, {
           ok: false,
           error:
             'Player name does not match the game record.'
-        }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -304,20 +241,11 @@ export default async function handler(req) {
       ].includes(prize)
     ) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 400, {
           ok: false,
           error:
             'No valid prize was found for this player.'
-        }),
-        {
-          status: 400,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -326,10 +254,9 @@ export default async function handler(req) {
     // PREVENT SECOND CASH-OUT
     // ==========================================
 
-    if (player.cashout) {
+    if (player.cashout?.status === 'submitted') {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 200, {
 
           ok: true,
 
@@ -340,15 +267,7 @@ export default async function handler(req) {
           message:
             'Your cash-out request has already been submitted.'
 
-        }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -407,8 +326,7 @@ export default async function handler(req) {
       saveResult.result !== 'OK'
     ) {
 
-      return new Response(
-        JSON.stringify({
+      return sendJSON(res, 200, {
 
           ok: true,
 
@@ -419,15 +337,7 @@ export default async function handler(req) {
           message:
             'Your cash-out request has already been submitted.'
 
-        }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type':
-              'application/json'
-          }
-        }
-      );
+        });
 
     }
 
@@ -457,8 +367,7 @@ export default async function handler(req) {
     // SUCCESS
     // ==========================================
 
-    return new Response(
-      JSON.stringify({
+    return sendJSON(res, 200, {
 
         ok: true,
 
@@ -470,16 +379,7 @@ export default async function handler(req) {
         message:
           'Cash-out request submitted successfully.'
 
-      }),
-      {
-        status: 200,
-
-        headers: {
-          'Content-Type':
-            'application/json'
-        }
-      }
-    );
+      });
 
 
   } catch (error) {
@@ -490,8 +390,7 @@ export default async function handler(req) {
     );
 
 
-    return new Response(
-      JSON.stringify({
+    return sendJSON(res, 500, {
 
         ok: false,
 
@@ -499,16 +398,7 @@ export default async function handler(req) {
           error.message ||
           'Unable to submit cash-out request.'
 
-      }),
-      {
-        status: 500,
-
-        headers: {
-          'Content-Type':
-            'application/json'
-        }
-      }
-    );
+      });
 
   }
 
