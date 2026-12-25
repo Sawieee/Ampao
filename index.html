@@ -1,854 +1,646 @@
 <!DOCTYPE html>
-<html lang="fil">
-
+<html lang="en">
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1"
->
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-<title>Bunot Mo, Ampao Mo</title>
+  <title>Bunot Mo, Ampao Mo</title>
 
-<link
-  href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Ma+Shan+Zheng&family=Nunito:wght@500;800&display=swap"
-  rel="stylesheet"
->
+  <style>
 
-<style>
+    * {
+      box-sizing: border-box;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
 
-body {
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
 
-  margin: 0;
+      background:
+        radial-gradient(
+          circle at top,
+          #7b0f18,
+          #400611 70%
+        );
 
-  min-height: 100vh;
+      color: white;
 
-  background: #8f0d16;
+      text-align: center;
 
-  color: #fff6dc;
+      padding: 20px;
+    }
 
-  font:
-    500 18px Nunito,
-    sans-serif;
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+    }
 
-  text-align: center;
+    h1 {
+      color: #ffd65a;
+      margin: 10px 0 5px;
+      font-size: 36px;
+    }
 
-  transition:
-    background .5s;
+    h2 {
+      color: #ffd65a;
+      margin-top: 10px;
+    }
 
-}
+    p {
+      line-height: 1.5;
+    }
 
-body.night {
+    section {
+      display: none;
+      width: 100%;
+    }
 
-  background:
-    radial-gradient(
-      circle at 50% 35%,
-      #5b4468,
-      #221733 45%,
-      #0d0a18
-    );
+    section.on {
+      display: block;
+    }
 
-}
+    .box {
+      border: 1px solid #ffd34d;
+      border-radius: 15px;
 
-main {
+      padding: 28px;
 
-  max-width: 520px;
+      margin: 20px auto;
 
-  margin: auto;
+      max-width: 700px;
 
-  padding:
-    24px
-    16px
-    50px;
+      background:
+        rgba(80, 0, 10, 0.25);
+    }
 
-}
+    input {
+      width: 100%;
+      max-width: 500px;
 
-h1 {
+      padding: 16px;
 
-  font:
-    44px/1.05
-    'Lilita One',
-    sans-serif;
+      border-radius: 10px;
 
-  color:
-    #ffd35a;
+      border: 2px solid #ffd34d;
 
-  margin:
-    16px 0;
+      font-size: 17px;
 
-}
+      outline: none;
 
-p {
-  line-height: 1.5;
-}
+      margin: 8px 0;
+    }
 
-section {
-  display: none;
-}
+    button {
+      border: 0;
 
-section.on {
-  display: block;
-}
+      border-radius: 10px;
 
-input,
-button {
+      padding: 15px 24px;
 
-  font:
-    800 18px
-    Nunito,
-    sans-serif;
+      background: #ffd45a;
 
-  border-radius:
-    10px;
+      color: #5a0710;
 
-  padding:
-    14px;
+      font-weight: bold;
 
-  border:
-    2px solid
-    #ffd35a;
+      font-size: 16px;
 
-}
+      cursor: pointer;
 
-input {
+      margin: 7px;
+    }
 
-  display: block;
+    button:hover {
+      transform: translateY(-1px);
+    }
 
-  width: 100%;
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
 
-  margin:
-    10px 0;
+    .grid {
+      display: grid;
 
-}
+      grid-template-columns:
+        repeat(4, 1fr);
 
-button {
+      gap: 10px;
 
-  background:
-    #ffd35a;
+      max-width: 700px;
 
-  color:
-    #5c0710;
+      margin: 25px auto;
+    }
 
-  margin:
-    8px;
+    .env {
+      height: 170px;
 
-  cursor:
-    pointer;
+      padding: 10px;
 
-}
+      border-radius: 8px;
 
-button:disabled {
+      border: 2px solid #d6a83d;
 
-  opacity: .45;
+      background:
+        linear-gradient(
+          145deg,
+          #a80e19,
+          #730813
+        );
 
-  cursor:
-    default;
+      color: #ffd36b;
 
-}
+      font-size: 19px;
 
-button:active {
+      font-family: serif;
 
-  transform:
-    scale(.97);
+      position: relative;
 
-}
+      overflow: hidden;
+    }
 
-.small {
+    .env::after {
+      content: "";
 
-  font-size:
-    14px;
+      position: absolute;
 
-  opacity:
-    .85;
+      left: 0;
+      right: 0;
+      bottom: 0;
 
-}
+      height: 55px;
 
-/* ===============================
-   AMPAO GRID
-================================ */
+      border-top:
+        2px solid #c48d2f;
 
-#grid {
+      background:
+        repeating-radial-gradient(
+          circle at 50% 100%,
+          transparent 0 10px,
+          #b17a25 11px 13px
+        );
+    }
 
-  display:
-    grid;
+    .env.pick {
+      transform: scale(1.04);
 
-  grid-template-columns:
-    repeat(4, 1fr);
+      border:
+        4px solid #fff0a0;
 
-  gap:
-    10px;
+      box-shadow:
+        0 0 25px
+        rgba(255, 220, 70, 0.8);
+    }
 
-  margin-top:
-    24px;
+    .ask {
+      max-width: 700px;
 
-}
+      margin: 25px auto;
 
-.env {
+      padding: 25px;
 
-  position:
-    relative;
+      border:
+        1px solid #ffd34d;
 
-  overflow:
-    hidden;
+      border-radius: 15px;
 
-  margin:
-    0;
+      background:
+        rgba(100, 0, 10, 0.35);
+    }
 
-  aspect-ratio:
-    2 / 3;
+    .error {
+      color: #ffd36a;
 
-  padding:
-    0 0 24px;
+      font-weight: bold;
 
-  border:
-    1px solid
-    #e9b949;
+      margin-top: 15px;
 
-  border-radius:
-    6px;
+      min-height: 24px;
+    }
 
-  background:
-    repeating-linear-gradient(
-      90deg,
-      #c1121f 0 3px,
-      #ad0f1b 3px 5px
-    );
+    .success {
+      color: #8dffae;
 
-  color:
-    #ffe08a;
+      font-weight: bold;
 
-  font:
-    22px
-    'Ma Shan Zheng',
-    serif;
+      margin-top: 15px;
 
-  writing-mode:
-    vertical-rl;
+      min-height: 24px;
+    }
 
-  display:
-    flex;
+    .hidden {
+      display: none !important;
+    }
 
-  align-items:
-    center;
+    /* PRIZE */
 
-  justify-content:
-    center;
+    .prize-envelope {
+      width: 150px;
 
-  transition:
-    transform .2s;
+      height: 210px;
 
-}
+      margin: 30px auto;
 
-.env::after {
+      border:
+        3px solid #ffd64d;
 
-  content: '';
+      border-radius: 15px;
 
-  position:
-    absolute;
+      background:
+        linear-gradient(
+          150deg,
+          #ff5b16,
+          #d90b25
+        );
 
-  left:
-    -20%;
+      display: flex;
 
-  right:
-    -20%;
+      align-items: center;
 
-  bottom:
-    -24%;
+      justify-content: center;
 
-  height:
-    52%;
+      font-size: 70px;
 
-  border-radius:
-    50%;
+      color: #ffe98a;
 
-  border:
-    2px solid
-    #e9b949;
+      box-shadow:
+        0 0 35px
+        rgba(255, 204, 50, 0.6);
 
-  background:
-    repeating-radial-gradient(
-      circle,
-      #e9b949 0 2px,
-      #8f0d16 3px 7px,
-      #2f6f8f 8px,
-      #8f0d16 9px 11px
-    );
+      transition:
+        transform 0.8s,
+        opacity 0.5s;
+    }
 
-}
+    .prize-envelope.open {
+      transform:
+        rotateY(180deg)
+        scale(1.1);
+    }
 
-.env:not(:disabled):hover {
+    .card {
+      max-width: 320px;
 
-  transform:
-    translateY(-6px)
-    rotate(-3deg);
+      margin: 25px auto;
 
-}
+      padding: 30px;
 
-.env.pick {
+      border-radius: 15px;
 
-  outline:
-    4px solid white;
+      border:
+        3px solid #ffd34d;
 
-}
+      background:
+        var(--p, #7a4a21);
 
-/* ===============================
-   CONFIRM
-================================ */
+      font-size: 55px;
 
-#ask {
+      font-weight: bold;
 
-  margin-top:
-    20px;
+      text-shadow:
+        2px 3px 4px #000;
+    }
 
-  padding:
-    12px;
+    #won {
+      font-size: 24px;
 
-  border:
-    1px solid
-    #ffd35a;
+      font-weight: bold;
 
-  border-radius:
-    12px;
+      color: #ffd65a;
+    }
 
-}
+    /* CASH OUT */
 
-/* ===============================
-   RESULT AMPAO
-================================ */
+    .cashout {
+      max-width: 600px;
 
-#pk {
+      margin: 30px auto;
 
-  display:
-    block;
+      padding: 25px;
 
-  position:
-    relative;
+      border:
+        1px solid #ffd34d;
 
-  margin:
-    110px auto 16px;
+      border-radius: 15px;
 
-  width:
-    150px;
+      background:
+        rgba(20, 10, 40, 0.7);
+    }
 
-  height:
-    220px;
+    .cashout h2 {
+      font-size: 28px;
+    }
 
-  border:
-    3px solid
-    #ffd35a;
+    .gcash-number {
+      margin: 10px;
 
-  border-radius:
-    14px;
+      color: #ddd;
+    }
 
-  background:
-    linear-gradient(
-      #ff8a1f,
-      #d81f2a 55%
-    );
+    .cashout-status {
+      min-height: 28px;
 
-  box-shadow:
-    0 0 60px 15px
-    #ffcf4d88;
+      margin-top: 15px;
 
-  font:
-    96px/220px
-    'Ma Shan Zheng',
-    serif;
+      font-weight: bold;
+    }
 
-  color:
-    #ffe08a;
+    .coin {
+      position: fixed;
 
-  transform:
-    rotate(-18deg);
+      width: 20px;
+      height: 20px;
 
-  transition:
-    transform .5s;
+      border-radius: 50%;
 
-}
+      background: #ffd34d;
 
-#pk i {
+      border:
+        2px solid #fff0a0;
 
-  position:
-    absolute;
+      pointer-events: none;
 
-  left: 0;
-  right: 0;
-  top: 0;
+      animation:
+        coinFly 2.5s
+        ease-out
+        forwards;
 
-  height:
-    80px;
+      z-index: 9999;
+    }
 
-  background:
-    #e8332f;
+    @keyframes coinFly {
 
-  clip-path:
-    polygon(
-      0 0,
-      100% 0,
-      50% 100%
-    );
+      0% {
+        transform:
+          translate(0, 0)
+          rotate(0deg);
 
-  transform-origin:
-    top;
+        opacity: 1;
+      }
 
-  transition:
-    transform .7s;
+      100% {
+        transform:
+          translate(var(--x), var(--y))
+          rotate(720deg);
 
-}
+        opacity: 0;
+      }
 
-#pk.open {
-  transform: none;
-}
+    }
 
-#pk.open i {
-  transform:
-    rotateX(180deg);
-}
+    @media (max-width: 650px) {
 
-#pk.wait {
-  animation:
-    shake .3s infinite;
-}
+      body {
+        padding: 10px;
+      }
 
-/* ===============================
-   PRIZE
-================================ */
+      h1 {
+        font-size: 28px;
+      }
 
-#big {
+      .grid {
+        grid-template-columns:
+          repeat(2, 1fr);
 
-  font:
-    96px
-    'Lilita One',
-    sans-serif;
+        gap: 8px;
+      }
 
-  color:
-    #ffd35a;
+      .env {
+        height: 150px;
+      }
 
-}
+      .box,
+      .ask,
+      .cashout {
+        padding: 20px 15px;
+      }
 
-#big.card {
+    }
 
-  font-size:
-    72px;
-
-  color:
-    white;
-
-  margin:
-    12px auto;
-
-  max-width:
-    320px;
-
-  padding:
-    22px 0;
-
-  border:
-    4px double
-    #ffe08a;
-
-  border-radius:
-    16px;
-
-  background:
-    var(--p);
-
-  text-shadow:
-    0 3px 6px #0006;
-
-  animation:
-    rise 1s
-    cubic-bezier(
-      .2,
-      1.4,
-      .4,
-      1
-    );
-
-}
-
-/* ===============================
-   CASHOUT
-================================ */
-
-#cashout {
-
-  margin-top:
-    25px;
-
-  padding:
-    18px;
-
-  border:
-    1px solid
-    #ffd35a;
-
-  border-radius:
-    14px;
-
-}
-
-#cashout h2 {
-
-  color:
-    #ffd35a;
-
-  margin-top:
-    0;
-
-}
-
-#cashout input {
-
-  margin:
-    10px 0;
-
-}
-
-.cash-note {
-
-  font-size:
-    14px;
-
-  opacity:
-    .85;
-
-}
-
-/* ===============================
-   ERROR
-================================ */
-
-#err {
-
-  color:
-    #ffe08a;
-
-  font-weight:
-    800;
-
-  margin-top:
-    20px;
-
-}
-
-/* ===============================
-   COINS
-================================ */
-
-.coin {
-
-  position:
-    fixed;
-
-  width:
-    30px;
-
-  height:
-    30px;
-
-  border-radius:
-    50%;
-
-  pointer-events:
-    none;
-
-  background:
-    radial-gradient(
-      circle,
-      #fff7b0,
-      #ffd21f 55%,
-      #b8860b
-    );
-
-  box-shadow:
-    0 0 14px
-    #ffe566;
-
-  animation:
-    burst 1.8s
-    ease-out
-    forwards;
-
-}
-
-/* ===============================
-   ANIMATIONS
-================================ */
-
-@keyframes shake {
-
-  25% {
-    transform:
-      rotate(-27deg);
-  }
-
-  75% {
-    transform:
-      rotate(-9deg);
-  }
-
-}
-
-@keyframes rise {
-
-  from {
-
-    transform:
-      translateY(-160px)
-      scale(.25);
-
-    opacity:
-      0;
-
-  }
-
-}
-
-@keyframes burst {
-
-  60% {
-    opacity: 1;
-  }
-
-  to {
-
-    transform:
-      translate(
-        var(--x),
-        var(--y)
-      )
-      rotateY(900deg);
-
-    opacity:
-      0;
-
-  }
-
-}
-
-@media(max-width:360px) {
-
-  #grid {
-    gap: 6px;
-  }
-
-  .env {
-    font-size: 18px;
-  }
-
-  h1 {
-    font-size: 36px;
-  }
-
-}
-
-</style>
+  </style>
 
 </head>
 
 
 <body>
 
-<main>
-
-<!-- ==========================
-     WELCOME
-=========================== -->
-
-<section
-  class="on"
-  id="s1"
->
-
-<h1>
-BUNOT MO,<br>
-AMPAO MO!
-</h1>
-
-<p>
-Choose your ampao and discover your lucky prize!
-</p>
-
-<p class="small">
-Good luck! May the luck be with you!
-</p>
-
-<button onclick="go(2)">
-START
-</button>
-
-</section>
+<div class="container">
 
 
-<!-- ==========================
-     REGISTRATION
-=========================== -->
+  <!-- ================================= -->
+  <!-- STEP 1 -->
+  <!-- REGISTRATION -->
+  <!-- ================================= -->
 
-<section id="s2">
+  <section id="page1" class="on">
 
-<h1>
-Sino ka?
-</h1>
+    <div class="box">
 
-<p>
-Ilagay ang iyong pangalan at GCash number.
-</p>
+      <h1>🧧 BUNOT MO, AMPAO MO 🧧</h1>
 
-<input
-  id="nm"
-  placeholder="Full name"
-  maxlength="80"
-  autocomplete="name"
->
+      <p>
+        Enter your name and GCash number
+        to join the game.
+      </p>
 
-<input
-  id="phone"
-  type="tel"
-  inputmode="numeric"
-  placeholder="GCash number: 09XXXXXXXXX"
-  maxlength="11"
->
+      <input
+        id="nm"
+        type="text"
+        maxlength="80"
+        placeholder="Your complete name"
+        autocomplete="name"
+      >
 
-<p class="small">
-Your GCash number is used to enforce one attempt per player.
-</p>
+      <input
+        id="phone"
+        type="tel"
+        maxlength="11"
+        placeholder="GCash number (09XXXXXXXXX)"
+        autocomplete="tel"
+      >
 
-<button id="nx">
-CONTINUE
-</button>
+      <br>
 
-</section>
+      <button id="nx">
+        CONTINUE
+      </button>
+
+      <div
+        id="err1"
+        class="error"
+      ></div>
+
+    </div>
+
+  </section>
 
 
-<!-- ==========================
-     AMPAO
-=========================== -->
+  <!-- ================================= -->
+  <!-- STEP 2 -->
+  <!-- AMPAO SELECTION -->
+  <!-- ================================= -->
 
-<section id="s3">
+  <section id="page2">
 
-<h1>
-Pumili ng iyong lucky ampao!
-</h1>
+    <h1>🧧 PUMILI NG AMPAO 🧧</h1>
 
-<p>
-Choose only ONE envelope.
-</p>
+    <p>
+      Choose ONE ampao.
+    </p>
 
-<div id="grid"></div>
+    <div
+      id="grid"
+      class="grid"
+    ></div>
 
-<div id="ask" hidden>
 
-<p>
-Sigurado ka na ba sa iyong napiling ampao?
-</p>
+    <div
+      id="ask"
+      class="ask hidden"
+    >
 
-<button id="ok">
-CONFIRM AND OPEN
-</button>
+      <p>
+        Sigurado ka na ba sa iyong
+        napiling ampao?
+      </p>
 
-<button id="no">
-Pumili ulit
-</button>
+      <button id="ok">
+        CONFIRM AND OPEN
+      </button>
+
+      <button id="no">
+        Pumili ulit
+      </button>
+
+      <div
+        id="err"
+        class="error"
+      ></div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ================================= -->
+  <!-- STEP 3 -->
+  <!-- DRAWING -->
+  <!-- ================================= -->
+
+  <section id="page3">
+
+    <h1>BUNOT MO, AMPAO MO</h1>
+
+    <div
+      id="pk"
+      class="prize-envelope"
+    >
+      囍
+    </div>
+
+    <p id="who">
+      Binubuksan ang iyong ampao...
+    </p>
+
+  </section>
+
+
+  <!-- ================================= -->
+  <!-- STEP 4 -->
+  <!-- PRIZE -->
+  <!-- ================================= -->
+
+  <section id="page4">
+
+    <h1>🎉 CONGRATULATIONS! 🎉</h1>
+
+    <p id="who2"></p>
+
+    <div
+      id="big"
+      class="card"
+    ></div>
+
+    <div id="won"></div>
+
+
+    <!-- ================================= -->
+    <!-- CASH OUT -->
+    <!-- ================================= -->
+
+    <div
+      id="cashout"
+      class="cashout hidden"
+    >
+
+      <h2>
+        GCASH CASH OUT
+      </h2>
+
+      <p>
+        Enter the name or initials
+        registered for the GCash account.
+      </p>
+
+
+      <input
+        id="receiptName"
+        type="text"
+        maxlength="80"
+        placeholder="GCash account name / initials"
+        autocomplete="name"
+      >
+
+
+      <div class="gcash-number">
+
+        GCash number:
+        <strong id="gcashDisplay">
+          --
+        </strong>
+
+      </div>
+
+
+      <button id="cashoutSubmit">
+        SUBMIT CASH OUT
+      </button>
+
+
+      <div
+        id="cashoutError"
+        class="cashout-status"
+      ></div>
+
+    </div>
+
+  </section>
+
 
 </div>
-
-</section>
-
-
-<!-- ==========================
-     RESULT
-=========================== -->
-
-<section
-  id="s4"
-  aria-live="polite"
->
-
-<h1 id="who"></h1>
-
-<div
-  id="pk"
-  aria-hidden="true"
->
-
-<i></i>
-
-囍
-
-</div>
-
-<div id="big"></div>
-
-<p id="won"></p>
-
-
-<!-- CASH OUT -->
-
-<div
-  id="cashout"
-  hidden
->
-
-<h2>
-GCASH CASH OUT
-</h2>
-
-<p>
-Enter the name or initials registered for the GCash account.
-</p>
-
-<input
-  id="recipientName"
-  placeholder="Recipient name / initials"
-  maxlength="80"
->
-
-<p class="cash-note">
-GCash number: <strong id="gcashDisplay"></strong>
-</p>
-
-<button id="cashoutBtn">
-SUBMIT CASH OUT
-</button>
-
-<p
-  id="cashoutStatus"
-></p>
-
-</div>
-
-
-<button
-  id="done"
-  hidden
-  onclick="location.reload()"
->
-DONE
-</button>
-
-</section>
-
-
-<p
-  id="err"
-  role="alert"
-></p>
-
-</main>
 
 
 <script>
 
-const $ =
-  id =>
-    document.getElementById(id);
+
+/* =====================================
+   GLOBAL VARIABLES
+===================================== */
+
+const $ = id =>
+  document.getElementById(id);
 
 
 let pick = null;
@@ -859,70 +651,79 @@ let participantName = '';
 
 let participantPhone = '';
 
+let participantPrize = null;
 
-/* ==========================
-   NAVIGATION
-=========================== */
 
-function go(n) {
+/* =====================================
+   CHANGE PAGE
+===================================== */
+
+function go(number) {
 
   document
     .querySelectorAll('section')
-    .forEach(
-      (s, i) => {
+    .forEach((section, index) => {
 
-        s.classList.toggle(
-          'on',
-          i === n - 1
-        );
+      section.classList.toggle(
+        'on',
+        index === number - 1
+      );
 
-      }
-    );
+    });
 
-  document.body.classList.toggle(
-    'night',
-    n === 4
-  );
-
-  $('err').textContent = '';
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
 
 }
 
 
-/* ==========================
-   LOCK ENVELOPES
-=========================== */
+/* =====================================
+   LOCK AMPAOS
+===================================== */
 
-function lock(on) {
+function lockAmpaos(value) {
 
   document
     .querySelectorAll('.env')
-    .forEach(
-      e => {
-        e.disabled = on;
-      }
-    );
+    .forEach(button => {
+
+      button.disabled = value;
+
+    });
 
 }
 
 
-/* ==========================
-   CREATE 20 AMPAO
-=========================== */
+/* =====================================
+   AMPAO DESIGNS
+===================================== */
 
 const designs = [
 
   '福',
+
   '賀',
+
   '大吉大利',
+
   '恭喜發財',
+
   '萬事如意',
+
   '新年快樂',
+
   '囍',
+
   '壓歲包'
 
 ];
 
+
+/* =====================================
+   CREATE 20 AMPAOS
+===================================== */
 
 for (
   let i = 1;
@@ -930,26 +731,28 @@ for (
   i++
 ) {
 
-  const b =
-    document.createElement(
-      'button'
-    );
+  const button =
+    document.createElement('button');
 
-  b.className =
+
+  button.className =
     'env';
 
-  b.textContent =
+
+  button.textContent =
     designs[
       (i - 1) %
       designs.length
     ];
 
-  b.setAttribute(
+
+  button.setAttribute(
     'aria-label',
     'Ampao ' + i
   );
 
-  b.onclick = () => {
+
+  button.onclick = () => {
 
     if (
       pick !== null ||
@@ -958,378 +761,698 @@ for (
       return;
     }
 
+
     pick = i;
 
-    lock(true);
 
-    b.classList.add(
+    lockAmpaos(true);
+
+
+    button.classList.add(
       'pick'
     );
 
-    $('ask').hidden =
-      false;
 
-    $('ask').scrollIntoView({
-      behavior:
-        'smooth'
-    });
+    $('ask')
+      .classList.remove(
+        'hidden'
+      );
+
+
+    $('ask')
+      .scrollIntoView({
+        behavior: 'smooth'
+      });
 
   };
 
-  $('grid').append(b);
+
+  $('grid').appendChild(
+    button
+  );
 
 }
 
 
-/* ==========================
-   CANCEL
-=========================== */
+/* =====================================
+   CANCEL AMPAO
+===================================== */
 
-$('no').onclick =
-  () => {
+$('no').onclick = () => {
 
-    if (busy) {
-      return;
-    }
+  if (busy) {
+    return;
+  }
 
-    pick = null;
 
-    lock(false);
+  pick = null;
 
-    document
-      .querySelectorAll('.env')
-      .forEach(
-        e => {
 
-          e.classList.remove(
-            'pick'
-          );
+  lockAmpaos(false);
 
-        }
+
+  document
+    .querySelectorAll('.env')
+    .forEach(button => {
+
+      button.classList.remove(
+        'pick'
       );
 
-    $('ask').hidden =
-      true;
-
-  };
-
-
-/* ==========================
-   REGISTRATION
-=========================== */
-
-$('nx').onclick =
-  async () => {
-
-    const name =
-      $('nm')
-        .value
-        .trim()
-        .replace(
-          /\s+/g,
-          ' '
-        );
-
-    const phone =
-      $('phone')
-        .value
-        .replace(
-          /\D/g,
-          ''
-        );
-
-
-    if (name.length < 2) {
-
-      $('err').textContent =
-        'Ilagay ang iyong pangalan.';
-
-      return;
-
-    }
-
-
-    if (
-      !/^09\d{9}$/.test(phone)
-    ) {
-
-      $('err').textContent =
-        'Ilagay ang valid na GCash number. Halimbawa: 09171234567';
-
-      return;
-
-    }
-
-
-    participantName =
-      name;
-
-    participantPhone =
-      phone;
-
-
-    /*
-     * We don't draw yet.
-     *
-     * The player can now select
-     * exactly one ampao.
-     */
-
-    go(3);
-
-  };
-
-
-/* ==========================
-   ENTER KEY
-=========================== */
-
-$('phone').addEventListener(
-  'keydown',
-  e => {
-
-    if (
-      e.key === 'Enter'
-    ) {
-
-      $('nx').click();
-
-    }
-
-  }
-);
-
-
-/* ==========================
-   CONFIRM DRAW
-=========================== */
-
-$('ok').onclick = async () => {
-
-  if (busy || pick === null) return;
-
-  busy = true;
-
-  $('ok').disabled = true;
-  $('no').disabled = true;
-
-  try {
-
-    const response = await fetch('/api/draw', {
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json'
-      },
-
-      body: JSON.stringify({
-        name: participantName,
-        phone: participantPhone,
-        ampao: pick
-      })
     });
 
-    const text = await response.text();
 
-    let result;
-
-    try {
-      result = JSON.parse(text);
-    } catch {
-      console.error('Server response:', text);
-
-      throw new Error(
-        'Server error. Please check Vercel.'
-      );
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        result.error || 'Unable to draw.'
-      );
-    }
-
-    const prize = Number(result.prize);
-
-    if (![10, 20, 50, 100].includes(prize)) {
-      throw new Error('Invalid prize.');
-    }
-
-    go(4);
-
-    $('who').textContent =
-      'Binubuksan...';
-
-    $('pk').className = 'wait';
-
-    $('big').textContent = '';
-
-    $('big').className = '';
-
-    $('won').textContent = '';
-
-    $('cashout').hidden = true;
-
-    $('done').hidden = true;
-
-
-    const pause = ms =>
-      new Promise(resolve =>
-        setTimeout(resolve, ms)
-      );
-
-
-    await pause(1500);
-
-    $('pk').className = 'open';
-
-    await pause(700);
-
-
-    $('who').textContent =
-      'CONGRATULATIONS, ' +
-      participantName.toUpperCase() +
-      '!';
-
-
-    const colors = {
-      10: '#7a4a21',
-      20: '#d97706',
-      50: '#c1121f',
-      100: '#6b32a8'
-    };
-
-
-    $('big').className = 'card';
-
-    $('big').style.setProperty(
-      '--p',
-      colors[prize]
+  $('ask')
+    .classList.add(
+      'hidden'
     );
 
-    $('big').textContent =
-      '₱' + prize;
 
-
-    $('won').textContent =
-      'YOU WON ₱' + prize + '!';
-
-
-    $('gcashDisplay').textContent =
-      participantPhone;
-
-    $('cashout').hidden = false;
-
-
-    /* COINS */
-
-    const r =
-      $('pk').getBoundingClientRect();
-
-    for (let i = 0; i < 45; i++) {
-
-      const coin =
-        document.createElement('i');
-
-      coin.className = 'coin';
-
-      coin.style.left =
-        r.left +
-        r.width / 2 -
-        15 +
-        'px';
-
-      coin.style.top =
-        r.top + 'px';
-
-      coin.style.setProperty(
-        '--x',
-        (Math.random() - 0.5) *
-        360 + 'px'
-      );
-
-      coin.style.setProperty(
-        '--y',
-        -Math.random() *
-        320 + 40 + 'px'
-      );
-
-      coin.style.animationDelay =
-        Math.random() * 0.8 + 's';
-
-      document.body.appendChild(coin);
-
-      setTimeout(
-        () => coin.remove(),
-        2800
-      );
-    }
-
-
-  } catch (error) {
-
-    console.error(error);
-
-    go(3);
-
-    $('err').textContent =
-      error.message ||
-      'Something went wrong.';
-
-    busy = false;
-
-    $('ok').disabled = false;
-
-    $('no').disabled = false;
-
-  }
+  $('err').textContent =
+    '';
 
 };
 
-/* ==========================
-   CASH OUT
-=========================== */
 
-$('cashoutBtn').onclick =
+/* =====================================
+   REGISTRATION
+===================================== */
+
+$('nx').onclick = () => {
+
+  const name =
+    $('nm')
+      .value
+      .trim();
+
+
+  const phone =
+    $('phone')
+      .value
+      .replace(/\D/g, '');
+
+
+  $('err1').textContent =
+    '';
+
+
+  /* NAME */
+
+  if (
+    name.length < 2
+  ) {
+
+    $('err1').textContent =
+      'Ilagay ang iyong pangalan.';
+
+    return;
+
+  }
+
+
+  if (
+    name.length > 80
+  ) {
+
+    $('err1').textContent =
+      'Name is too long.';
+
+    return;
+
+  }
+
+
+  /* GCASH */
+
+  if (
+    !/^09\d{9}$/.test(phone)
+  ) {
+
+    $('err1').textContent =
+      'Ilagay ang valid na 11-digit GCash number. Example: 09123456789';
+
+    return;
+
+  }
+
+
+  participantName =
+    name;
+
+
+  participantPhone =
+    phone;
+
+
+  go(2);
+
+};
+
+
+/* =====================================
+   ENTER KEY
+===================================== */
+
+$('nm')
+  .addEventListener(
+    'keydown',
+    event => {
+
+      if (
+        event.key === 'Enter'
+      ) {
+
+        $('nx').click();
+
+      }
+
+    }
+  );
+
+
+$('phone')
+  .addEventListener(
+    'keydown',
+    event => {
+
+      if (
+        event.key === 'Enter'
+      ) {
+
+        $('nx').click();
+
+      }
+
+    }
+  );
+
+
+/* =====================================
+   CONFIRM AND DRAW
+===================================== */
+
+$('ok').onclick =
   async () => {
 
-    const recipientName =
-      $('recipientName')
+
+    if (
+      busy ||
+      pick === null
+    ) {
+
+      return;
+
+    }
+
+
+    busy = true;
+
+
+    $('ok').disabled =
+      true;
+
+    $('no').disabled =
+      true;
+
+
+    $('err').textContent =
+      '';
+
+
+    $('ok').textContent =
+      'OPENING...';
+
+
+    try {
+
+
+      /* ================================
+         CALL VERCEL DRAW API
+      ================================= */
+
+      const controller =
+        new AbortController();
+
+
+      const timeout =
+        setTimeout(
+          () => {
+
+            controller.abort();
+
+          },
+          10000
+        );
+
+
+      const response =
+        await fetch(
+          '/api/draw',
+          {
+
+            method: 'POST',
+
+            headers: {
+              'Content-Type':
+                'application/json'
+            },
+
+            body:
+              JSON.stringify({
+
+                name:
+                  participantName,
+
+                phone:
+                  participantPhone,
+
+                ampao:
+                  pick
+
+              }),
+
+            signal:
+              controller.signal
+
+          }
+        );
+
+
+      clearTimeout(
+        timeout
+      );
+
+
+      const text =
+        await response.text();
+
+
+      let result;
+
+
+      try {
+
+        result =
+          JSON.parse(text);
+
+      } catch {
+
+        console.error(
+          'DRAW RESPONSE:',
+          text
+        );
+
+        throw new Error(
+          'Server returned an invalid response.'
+        );
+
+      }
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          result.error ||
+          'Unable to open ampao.'
+        );
+
+      }
+
+
+      const prize =
+        Number(
+          result.prize
+        );
+
+
+      if (
+        ![
+          10,
+          20,
+          50,
+          100
+        ].includes(prize)
+      ) {
+
+        throw new Error(
+          'Invalid prize returned by server.'
+        );
+
+      }
+
+
+      participantPrize =
+        prize;
+
+
+      /* ================================
+         SHOW PRIZE PAGE
+      ================================= */
+
+      go(3);
+
+
+      $('pk').className =
+        'prize-envelope';
+
+
+      $('pk').textContent =
+        '囍';
+
+
+      $('who').textContent =
+        'Binubuksan ang iyong ampao...';
+
+
+      $('big').textContent =
+        '';
+
+
+      $('won').textContent =
+        '';
+
+
+      $('cashout')
+        .classList.add(
+          'hidden'
+        );
+
+
+      /* ================================
+         ANIMATION
+      ================================= */
+
+      await pause(
+        1200
+      );
+
+
+      $('pk')
+        .classList.add(
+          'open'
+        );
+
+
+      await pause(
+        700
+      );
+
+
+      /* ================================
+         WINNER
+      ================================= */
+
+      $('who').textContent =
+        'CONGRATULATIONS, ' +
+        participantName.toUpperCase() +
+        '!';
+
+
+      const colors = {
+
+        10:
+          '#7a4a21',
+
+        20:
+          '#d97706',
+
+        50:
+          '#c1121f',
+
+        100:
+          '#6b32a8'
+
+      };
+
+
+      $('big').className =
+        'card';
+
+
+      $('big')
+        .style
+        .setProperty(
+          '--p',
+          colors[prize]
+        );
+
+
+      $('big').textContent =
+        '₱' + prize;
+
+
+      $('won').textContent =
+        'YOU WON ₱' +
+        prize +
+        '!';
+
+
+      $('gcashDisplay')
+        .textContent =
+        participantPhone;
+
+
+      $('cashout')
+        .classList.remove(
+          'hidden'
+        );
+
+
+      /* ================================
+         COINS
+      ================================= */
+
+      createCoins();
+
+
+    } catch (error) {
+
+
+      console.error(
+        'DRAW ERROR:',
+        error
+      );
+
+
+      go(2);
+
+
+      if (
+        error.name ===
+        'AbortError'
+      ) {
+
+        $('err').textContent =
+          'Server took too long. Please try again.';
+
+      } else {
+
+        $('err').textContent =
+          error.message ||
+          'Something went wrong.';
+
+      }
+
+
+      busy = false;
+
+
+      $('ok').disabled =
+        false;
+
+
+      $('no').disabled =
+        false;
+
+
+      $('ok').textContent =
+        'CONFIRM AND OPEN';
+
+    }
+
+  };
+
+
+/* =====================================
+   PAUSE
+===================================== */
+
+function pause(ms) {
+
+  return new Promise(
+    resolve =>
+      setTimeout(
+        resolve,
+        ms
+      )
+  );
+
+}
+
+
+/* =====================================
+   COINS
+===================================== */
+
+function createCoins() {
+
+  const rect =
+    $('pk')
+      .getBoundingClientRect();
+
+
+  for (
+    let i = 0;
+    i < 45;
+    i++
+  ) {
+
+    const coin =
+      document.createElement(
+        'i'
+      );
+
+
+    coin.className =
+      'coin';
+
+
+    coin.style.left =
+      (
+        rect.left +
+        rect.width / 2 -
+        10
+      ) + 'px';
+
+
+    coin.style.top =
+      rect.top + 'px';
+
+
+    coin.style.setProperty(
+      '--x',
+      (
+        Math.random() -
+        0.5
+      ) *
+      360 +
+      'px'
+    );
+
+
+    coin.style.setProperty(
+      '--y',
+      -Math.random() *
+      320 +
+      40 +
+      'px'
+    );
+
+
+    coin.style.animationDelay =
+      Math.random() *
+      0.8 +
+      's';
+
+
+    document.body.appendChild(
+      coin
+    );
+
+
+    setTimeout(
+      () => coin.remove(),
+      2800
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   CASH OUT
+===================================== */
+
+$('cashoutSubmit')
+  .onclick =
+  async () => {
+
+
+    const receiptName =
+      $('receiptName')
         .value
         .trim();
 
 
+    /* ================================
+       VALIDATE RECEIPT NAME
+    ================================= */
+
     if (
-      recipientName.length < 2
+      receiptName.length < 2
     ) {
 
-      $('cashoutStatus')
+      $('cashoutError')
         .textContent =
-        'Please enter your GCash recipient name or initials.';
+        'Please enter your GCash name or initials.';
 
       return;
 
     }
 
 
-    $('cashoutBtn').disabled =
+    /* ================================
+       DISABLE BUTTON IMMEDIATELY
+    ================================= */
+
+    $('cashoutSubmit')
+      .disabled =
       true;
 
 
-    $('cashoutStatus')
+    $('cashoutSubmit')
       .textContent =
-      'Submitting cash-out...';
+      'SUBMITTING...';
+
+
+    $('cashoutError')
+      .textContent =
+      'Sending request...';
+
+
+    /* ================================
+       8 SECOND TIMEOUT
+    ================================= */
+
+    const controller =
+      new AbortController();
+
+
+    const timeout =
+      setTimeout(
+        () => {
+
+          controller.abort();
+
+        },
+        8000
+      );
 
 
     try {
+
+
+      /* ================================
+         CALL CASHOUT API
+      ================================= */
 
       const response =
         await fetch(
           '/api/cashout',
           {
 
-            method:
-              'POST',
+            method: 'POST',
 
             headers: {
 
@@ -1341,67 +1464,144 @@ $('cashoutBtn').onclick =
             body:
               JSON.stringify({
 
-                recipientName
+                receiptName:
+                  receiptName
 
-              })
+              }),
+
+            signal:
+              controller.signal
 
           }
         );
 
 
-      const result =
-        await response.json();
+      clearTimeout(
+        timeout
+      );
 
 
-      if (!response.ok) {
+      const text =
+        await response.text();
+
+
+      let result;
+
+
+      try {
+
+        result =
+          JSON.parse(text);
+
+      } catch {
+
+        console.error(
+          'CASHOUT RESPONSE:',
+          text
+        );
 
         throw new Error(
-          result.error ||
-          'Cash-out failed.'
+          'Server returned an invalid response.'
         );
 
       }
 
 
-      $('cashoutStatus')
+      /* ================================
+         SERVER ERROR
+      ================================= */
+
+      if (
+        !response.ok
+      ) {
+
+        throw new Error(
+          result.error ||
+          'Unable to submit cash-out.'
+        );
+
+      }
+
+
+      /* ================================
+         SUCCESS
+      ================================= */
+
+      $('cashoutSubmit')
         .textContent =
-        '✅ CASH-OUT REQUEST SENT! Please wait for payment.';
+        'CASH-OUT SUBMITTED ✓';
 
 
-      $('cashoutBtn').textContent =
-        'CASH OUT SUBMITTED';
-
-
-      $('cashoutBtn').disabled =
+      $('cashoutSubmit')
+        .disabled =
         true;
 
 
-      /*
-       * Don't allow another play
-       * from this page.
-       */
+      $('cashoutError')
+        .className =
+        'cashout-status success';
 
-      $('done').hidden =
-        false;
+
+      $('cashoutError')
+        .textContent =
+        'Cash-out request received! ₱' +
+        result.amount +
+        ' will be processed.';
 
 
     } catch (error) {
 
-      $('cashoutStatus')
-        .textContent =
-        error.message ||
-        'Cash-out failed.';
+
+      clearTimeout(
+        timeout
+      );
 
 
-      $('cashoutBtn').disabled =
+      console.error(
+        'CASHOUT ERROR:',
+        error
+      );
+
+
+      $('cashoutSubmit')
+        .disabled =
         false;
+
+
+      $('cashoutSubmit')
+        .textContent =
+        'SUBMIT CASH OUT';
+
+
+      $('cashoutError')
+        .className =
+        'cashout-status error';
+
+
+      if (
+        error.name ===
+        'AbortError'
+      ) {
+
+        $('cashoutError')
+          .textContent =
+          'The server took too long to respond. Please try again.';
+
+      } else {
+
+        $('cashoutError')
+          .textContent =
+          error.message ||
+          'Unable to submit cash-out request.';
+
+      }
 
     }
 
   };
 
+
 </script>
 
 </body>
-
 </html>
